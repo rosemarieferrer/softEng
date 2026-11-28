@@ -1,4 +1,5 @@
 Flask
+gunicorn
 supabase
 python-dotenv
 Werkzeug
