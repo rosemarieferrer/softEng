@@ -7,16 +7,107 @@ let activeContactIdx = 0;
 let loginRoleMode = "student";
 let selectedStuCategory = "Medical";
 let currentGpsCoords = "8.9554° N, 125.5978° E";
+let osweViewMode = "ALL";
+let osweDeterminations = JSON.parse(localStorage.getItem("ceas_oswe_determinations") || "{}");
 
-const BUILDING_ROOMS = {
-  "Main Library": ["2nd Floor Reading Area", "1st Floor Circulation Desk", "Computer Section", "Main Entrance"],
-  "Admin Building": ["Registrar Lobby", "2nd Floor Cashier", "Main Hallway", "Front Steps"],
-  "Administration Building": ["Main Lobby", "Registrar Office", "2nd Floor Hallway"],
-  "East Gate": ["Guardhouse Checkpoint", "Pedestrian Turnstile", "Parking Area"],
-  "Science Building": ["Room 104", "Room 204 Lecture Hall", "Chemistry Wing", "1st Floor Corridor"],
-  "Laboratory": ["Biology Lab 1", "Physics Lab", "Chemical Storage"],
-  "Gymnasium": ["Main Court", "Bleachers Area", "Entrance Lobby"],
-};
+const CSU_CITED_OFFENSES = [
+  {
+    group: "Offenses Against Security",
+    summary: "ID-wearing policy (minor/major), failure to comply or identify, unauthorized access to equipment/keys, trespassing, and alcohol policy violations.",
+    items: [
+      "Offenses Against Security — Violation of CSU ID-Wearing Policy (Minor)",
+      "Offenses Against Security — Violation of CSU ID-Wearing Policy (Major)",
+      "Offenses Against Security — Failure to Comply or Identify",
+      "Offenses Against Security — Unauthorized Access to Computer and Equipment",
+      "Offenses Against Security — Unauthorized Entry or Trespassing",
+      "Offenses Against Security — Violation of CSU Alcohol Policy",
+    ],
+  },
+  {
+    group: "Controlled Substances & Weapons",
+    summary: "Possession, use, or distribution of illegal drugs/controlled substances, and possession of firearms, bladed weapons, or dangerous devices.",
+    items: [
+      "Controlled Substances & Weapons — Unauthorized Possession/Use of Controlled Substances",
+      "Controlled Substances & Weapons — Possession of Weapons or Dangerous Devices",
+    ],
+  },
+  {
+    group: "Computer Facilities & ICT Systems",
+    summary: "Hacking/cracking, unauthorized file or account access, cyber-harassment/stalking, or network interference.",
+    items: [
+      "Computer Facilities & ICT — Unauthorized Use of Account/Password or File Access",
+      "Computer Facilities & ICT — Cyber-Harassment, Threats, or Network Abuse",
+    ],
+  },
+  {
+    group: "Mental or Bodily Harm & Discrimination",
+    summary: "Physical or verbal abuse, threats, intimidation, harassment, sexual misconduct, reckless endangerment, and intentional discrimination.",
+    items: [
+      "Mental or Bodily Harm — Physical/Verbal Abuse, Threats, or Reckless Action",
+      "Mental or Bodily Harm — Harassment, Sexual Misconduct, or Stalking",
+      "Discrimination — Intentional Discrimination",
+    ],
+  },
+  {
+    group: "Offenses Against Property",
+    summary: "Misuse of university property/equipment, theft, unauthorized access to records, vandalism, and fire safety violations.",
+    items: [
+      "Offenses Against Property — Misuse or Damage of University Property",
+      "Offenses Against Property — Theft or Possession of Stolen Property",
+      "Offenses Against Property — Vandalism / Defacement",
+      "Offenses Against Property — Fire Safety Violations / False Alarm",
+    ],
+  },
+  {
+    group: "Offenses Against Order & Other Listed Offenses",
+    summary: "Dress code policy violations, disruption/obstruction of university activities, gambling, bribery, hazing (RA 8049), unauthorized use of CSU logo, and abuse of Student Conduct Code.",
+    items: [
+      "Offenses Against Order — Dress Code Policy Violation",
+      "Offenses Against Order — Disruption or Obstruction of University Functions",
+      "Other Listed Offenses — Gambling or Bribery",
+      "Other Listed Offenses — Hazing and/or Abusive Affiliation (RA 8049)",
+      "Other Listed Offenses — Abuse of University Code of Student Conduct",
+    ],
+  },
+  {
+    group: "Offenses Involving Dishonesty",
+    summary: "Falsification of records or IDs, giving false statements, academic dishonesty/plagiarism, and tampering with official documents.",
+    items: [
+      "Offenses Involving Dishonesty — Falsification of Records / False ID / False Information",
+      "Offenses Involving Dishonesty — Academic Dishonesty or Plagiarism",
+      "Offenses Involving Dishonesty — Tampering with Official Documents",
+    ],
+  },
+  {
+    group: "Offenses Against Public Morals",
+    summary: "Obscenity, disorderly/lewd/indecent conduct, breach of peace, and moral decadence on campus.",
+    items: [
+      "Offenses Against Public Morals — Obscenity",
+      "Offenses Against Public Morals — Disorderly, Lewd, or Indecent Conduct",
+      "Offenses Against Public Morals — Moral Decadence",
+    ],
+  },
+];
+
+const CSU_AREA_TAGS = [
+  "Main Gate",
+  "HERO Learning Commons",
+  "CSU Gymnasium",
+  "Masawa Hall",
+  "PE Building",
+  "Iwag",
+  "Batok",
+  "Kinaadman",
+  "CAA",
+  "Hiraya",
+  "Hinang",
+  "Villares",
+  "Kalinaw",
+  "Eco Hall",
+  "Oval",
+  "Green Gate",
+  "Annex",
+];
 
 const EXTERNAL_CONTACTS = [
   {
@@ -121,6 +212,19 @@ function togglePasswordVisibility(inputId, btn) {
   const isHidden = inp.type === "password";
   inp.type = isHidden ? "text" : "password";
   btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+}
+
+function buildAreaTagOptions(locations) {
+  const ordered = [];
+  CSU_AREA_TAGS.forEach((tagName) => {
+    const match = locations.find((l) => l.name.toLowerCase() === tagName.toLowerCase());
+    if (match) {
+      ordered.push(`<option value="${match.id}">${match.name}</option>`);
+    }
+  });
+  return ordered.length
+    ? ordered.join("")
+    : locations.map((l) => `<option value="${l.id}">${l.name}</option>`).join("");
 }
 
 /* ==================== AUTH ==================== */
@@ -329,9 +433,8 @@ async function loadStudentPortal() {
   allLocations = locations;
   allIncidents = incidents;
 
-  const bSelect = document.getElementById("stu-building-select");
-  bSelect.innerHTML = allLocations.map((l) => `<option value="${l.id}">${l.name}</option>`).join("");
-  updateRoomOptions();
+  const areaSelect = document.getElementById("stu-area-tag-select");
+  areaSelect.innerHTML = buildAreaTagOptions(allLocations);
   detectBrowserGps();
   renderStudentHistory();
 }
@@ -340,13 +443,6 @@ function selectStuCategory(btn) {
   document.querySelectorAll(".cat-tile").forEach((b) => b.classList.remove("active"));
   btn.classList.add("active");
   selectedStuCategory = btn.dataset.cat;
-}
-
-function updateRoomOptions() {
-  const bSelect = document.getElementById("stu-building-select");
-  const buildingName = bSelect.options[bSelect.selectedIndex]?.text || "Main Library";
-  const rooms = BUILDING_ROOMS[buildingName] || ["Main Lobby", "2nd Floor Corridor", "Outdoor Area"];
-  document.getElementById("stu-room-select").innerHTML = rooms.map((r) => `<option>${r}</option>`).join("");
 }
 
 function detectBrowserGps() {
@@ -369,9 +465,9 @@ function toggleGpsStatus() {
 
 async function handleStudentSubmitReport(e) {
   e.preventDefault();
-  const bSelect = document.getElementById("stu-building-select");
-  const buildingName = bSelect.options[bSelect.selectedIndex]?.text || "Campus";
-  const room = document.getElementById("stu-room-select").value;
+  const areaSelect = document.getElementById("stu-area-tag-select");
+  const areaTagName = areaSelect.options[areaSelect.selectedIndex]?.text || "Campus";
+  const areaIdentifier = document.getElementById("stu-area-input").value.trim();
   const gpsOn = document.getElementById("stu-gps-toggle").checked;
   const desc = document.getElementById("stu-details").value.trim();
   const repName = document.getElementById("stu-reporter-name").value.trim();
@@ -380,12 +476,12 @@ async function handleStudentSubmitReport(e) {
   const created = await api("/api/incidents", {
     method: "POST",
     body: JSON.stringify({
-      title: `${selectedStuCategory} — ${buildingName}`,
+      title: `${selectedStuCategory} — ${areaTagName}`,
       category: selectedStuCategory,
-      location_id: bSelect.value,
+      location_id: areaSelect.value,
       reporter_name: repName,
       reporter_student_id: repId,
-      room: room,
+      room: areaIdentifier,
       gps: gpsOn ? currentGpsCoords : "",
       description: desc,
       status: "Under review",
@@ -393,13 +489,14 @@ async function handleStudentSubmitReport(e) {
   });
 
   document.getElementById("confirm-summary-text").textContent =
-    `${selectedStuCategory} report at ${buildingName} (${room}) has been received by CEAS-OCSS.`;
+    `${selectedStuCategory} report at ${areaTagName}${areaIdentifier ? ` (${areaIdentifier})` : ""} has been received by CEAS-OCSS.`;
   document.getElementById("confirm-ref-id").textContent = `Reference ID: ${created.case_code}`;
   document.getElementById("confirm-reporter-line").textContent = `Reporter: ${repName} (ID: ${repId})`;
   document.getElementById("confirm-status-line").textContent = `Status: ${created.status} • Priority dispatch`;
 
   document.getElementById("stu-report-card").classList.add("hidden");
   document.getElementById("stu-confirm-card").classList.remove("hidden");
+  document.getElementById("stu-area-input").value = "";
   document.getElementById("stu-details").value = "";
 
   allIncidents = await api("/api/incidents");
@@ -425,16 +522,16 @@ function renderStudentHistory() {
   box.innerHTML = allIncidents.length
     ? allIncidents
         .map((r) => {
-          const building = r.campus_locations?.name || "Campus";
+          const areaTag = r.campus_locations?.name || "Campus";
           const firstSegment = (r.description || "").split("•")[0]?.trim();
-          const roomPart = firstSegment && !firstSegment.startsWith("Reporter:") ? firstSegment : "Campus area";
+          const areaPart = firstSegment && !firstSegment.startsWith("Reporter:") ? firstSegment : "Campus area";
           const repName = r.reporter_name || currentUser?.name || "Student";
           const repSid = r.reporter_student_id || currentUser?.student_id || "N/A";
           return `
             <div class="stu-report-item-card">
               <div>
-                <div class="stu-report-title">${r.category} &bull; ${building}</div>
-                <div class="stu-report-sub">${roomPart} &bull; ${formatRelativeOrDate(r.reported_at)}</div>
+                <div class="stu-report-title">${r.category} &bull; ${areaTag}</div>
+                <div class="stu-report-sub">${areaPart} &bull; ${formatRelativeOrDate(r.reported_at)}</div>
                 <span class="sid-tag">${repName} &bull; ID: ${repSid}</span>
               </div>
               ${statusBadge(r.status)}
@@ -457,9 +554,7 @@ async function refreshAllData() {
   allReferrals = referrals;
   allAuditLogs = logs;
 
-  document.getElementById("modal-inc-location").innerHTML = allLocations
-    .map((l) => `<option value="${l.id}">${l.name}</option>`)
-    .join("");
+  document.getElementById("modal-inc-location").innerHTML = buildAreaTagOptions(allLocations);
 
   document.getElementById("msg-incident-select").innerHTML = allIncidents.length
     ? allIncidents.map((i) => `<option value="${i.id}">${i.case_code} — ${i.title}</option>`).join("")
@@ -489,6 +584,46 @@ function navigate(view) {
   });
 }
 
+function openFilteredIncidents(statusFilter, searchQuery = "") {
+  navigate("incidents");
+  const filterEl = document.getElementById("inc-status-filter");
+  const searchEl = document.getElementById("inc-search");
+  if (filterEl) filterEl.value = statusFilter;
+  if (searchEl) searchEl.value = searchQuery;
+  renderIncidentsTable();
+}
+
+function openResponseTimeModal() {
+  const resolved = allIncidents.filter((i) => i.status === "Closed" || i.status === "OSWE resolved");
+  const times = resolved.map((r) => Number(r.response_time_min)).filter((n) => n > 0);
+  const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "6.4";
+
+  document.getElementById("rt-modal-subtitle").textContent =
+    `Average response time: ${avgTime} min across ${resolved.length} resolved incident(s)`;
+
+  document.getElementById("rt-breakdown-body").innerHTML = resolved.length
+    ? resolved
+        .map((r) => {
+          const mins = Number(r.response_time_min) > 0 ? `${Number(r.response_time_min).toFixed(1)} min` : "Recorded";
+          return `
+            <tr>
+              <td><strong>${r.case_code}</strong></td>
+              <td>${r.title}</td>
+              <td>${formatDate(r.reported_at)}</td>
+              <td>${formatDate(r.closed_at || r.reported_at)}</td>
+              <td><strong>${mins}</strong></td>
+            </tr>`;
+        })
+        .join("")
+    : `<tr><td colspan="5" style="color:var(--muted)">No resolved incidents with recorded response times yet.</td></tr>`;
+
+  document.getElementById("response-time-modal").classList.remove("hidden");
+}
+
+function closeResponseTimeModal() {
+  document.getElementById("response-time-modal").classList.add("hidden");
+}
+
 function renderDashboard() {
   const total = allIncidents.length;
   const resolved = allIncidents.filter((i) => i.status === "Closed" || i.status === "OSWE resolved");
@@ -500,29 +635,31 @@ function renderDashboard() {
   const avgTime = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : "6.4";
 
   document.getElementById("dash-kpis").innerHTML = `
-    <div class="kpi-card">
+    <div class="kpi-card kpi-clickable" onclick="openFilteredIncidents('ALL')" title="View all recorded incidents">
       <div class="kpi-top"><span>Total incidents recorded</span><span class="kpi-icon-box">&#9888;</span></div>
       <div class="kpi-val">${total}</div>
       <div class="kpi-foot"><span class="green">&#8593; Live</span> campus incident register</div>
+      <span class="kpi-action-hint">View all incidents &rarr;</span>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-clickable" onclick="openFilteredIncidents('RESOLVED_ALL')" title="View resolved incidents">
       <div class="kpi-top"><span>Successfully resolved</span><span class="kpi-icon-box">&#10003;</span></div>
       <div class="kpi-val">${resolved.length}</div>
       <div class="kpi-foot"><span class="green">${rate}%</span> resolution rate</div>
+      <span class="kpi-action-hint">View resolved list &rarr;</span>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-clickable" onclick="openResponseTimeModal()" title="View response time breakdown">
       <div class="kpi-top"><span>Average response time</span><span class="kpi-icon-box">&#9201;</span></div>
       <div class="kpi-val">${avgTime} <small>min</small></div>
       <div class="kpi-foot"><span class="green">&#10003; Active</span> response tracking</div>
+      <span class="kpi-action-hint">View response times &rarr;</span>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card kpi-clickable" onclick="openFilteredIncidents('OPEN_ACTIVE')" title="View open incidents">
       <div class="kpi-top"><span>Open incidents</span><span class="kpi-icon-box">&#128276;</span></div>
       <div class="kpi-val">${String(open.length).padStart(2, "0")}</div>
       <div class="kpi-foot"><span class="amber">${followUp} require follow-up</span></div>
+      <span class="kpi-action-hint">View open cases &rarr;</span>
     </div>
   `;
-
-  renderDashboardCharts();
 
   document.getElementById("recent-resolved-body").innerHTML = resolved.length
     ? resolved
@@ -559,25 +696,27 @@ function renderDashboard() {
     : `<p class="panel-sub">No recent activity logged yet.</p>`;
 }
 
-function renderDashboardCharts() {
-  const period = Number(document.getElementById("chart-period").value || 6);
+function renderReportsCharts() {
+  const periodEl = document.getElementById("chart-period");
+  const period = Number(periodEl ? periodEl.value : 6);
+  const resolvedTotal = allIncidents.filter((i) => i.status === "Closed" || i.status === "OSWE resolved").length;
   const allMonths = [
     { m: "Jun", rep: 14, res: 11 },
     { m: "Jul", rep: 21, res: 17 },
     { m: "Aug", rep: 18, res: 15 },
     { m: "Sep", rep: 28, res: 23 },
     { m: "Oct", rep: 23, res: 20 },
-    { m: "Nov", rep: Math.max(33, allIncidents.length), res: Math.max(29, allIncidents.filter((i) => i.status === "Closed").length) },
+    { m: "Nov", rep: Math.max(allIncidents.length, 1), res: resolvedTotal },
   ];
   const slice = allMonths.slice(-period);
   const maxVal = Math.max(...slice.map((s) => s.rep), 1);
 
   document.getElementById("bar-chart-wrap").innerHTML = slice
     .map((s) => {
-      const hRep = Math.round((s.rep / maxVal) * 145);
-      const hRes = Math.round((s.res / maxVal) * 145);
+      const hRep = Math.max(10, Math.round((s.rep / maxVal) * 140));
+      const hRes = Math.max(s.res > 0 ? 10 : 4, Math.round((s.res / maxVal) * 140));
       return `
-        <div class="bar-group">
+        <div class="bar-group" title="${s.m}: ${s.rep} reported, ${s.res} resolved">
           <div class="bars-pair">
             <div class="bar coral" style="height:${hRep}px"></div>
             <div class="bar navy" style="height:${hRes}px"></div>
@@ -624,8 +763,8 @@ function renderDashboardCharts() {
         .map((c) => {
           const pct = total ? Math.round((c.count / total) * 100) : 0;
           return `
-            <div class="donut-row">
-              <span class="donut-row-left"><i class="dot" style="background:${c.color}"></i> ${c.name}</span>
+            <div class="donut-row" style="cursor:pointer;" onclick="openFilteredIncidents('ALL', '${c.name}')" title="Filter ${c.name} incidents (${c.count})">
+              <span class="donut-row-left"><i class="dot" style="background:${c.color}"></i> ${c.name} <span style="color:var(--muted);font-size:0.76rem">(${c.count})</span></span>
               <strong>${pct}%</strong>
             </div>`;
         })
@@ -646,7 +785,18 @@ function renderIncidentsTable() {
       (r.category || "").toLowerCase().includes(q) ||
       (r.description || "").toLowerCase().includes(q) ||
       (r.campus_locations?.name || "").toLowerCase().includes(q);
-    const matchStatus = st === "ALL" || r.status === st;
+
+    let matchStatus = false;
+    if (st === "ALL") {
+      matchStatus = true;
+    } else if (st === "OPEN_ACTIVE") {
+      matchStatus = r.status !== "Closed" && r.status !== "OSWE resolved";
+    } else if (st === "RESOLVED_ALL") {
+      matchStatus = r.status === "Closed" || r.status === "OSWE resolved";
+    } else {
+      matchStatus = r.status === st;
+    }
+
     return matchText && matchStatus;
   });
 
@@ -745,6 +895,8 @@ function renderReportsView() {
       <div class="kpi-foot">${topPct}% of recorded cases in this dataset.</div>
     </div>
   `;
+
+  renderReportsCharts();
 
   const share = (n) => (total ? `${((n / total) * 100).toFixed(1)}%` : "0%");
   document.getElementById("resolution-summary-body").innerHTML = `
@@ -898,6 +1050,7 @@ function openOswePortal() {
   document.getElementById("oswe-top-signin-btn").classList.remove("hidden");
   document.getElementById("oswe-top-logout-btn").classList.add("hidden");
   document.getElementById("oswe-referred-section").classList.add("hidden");
+  populateOsweOffenseCatalog();
 }
 
 function goToOsweSignIn() {
@@ -907,71 +1060,198 @@ function goToOsweSignIn() {
   switchAuthTab("login");
 }
 
-function toggleHandbookDrawer() {
-  document.getElementById("oswe-handbook-box").classList.toggle("hidden");
+function populateOsweOffenseCatalog() {
+  const catalogEl = document.getElementById("oswe-offense-catalog");
+  if (catalogEl) {
+    catalogEl.innerHTML = CSU_CITED_OFFENSES.map(
+      (cat) => `
+        <div class="oswe-offense-card" onclick="filterOsweByOffense('${cat.group.split(" ")[0]}')" title="Click to filter reports classified under ${cat.group}">
+          <strong>${cat.group}</strong>
+          <p>${cat.summary}</p>
+        </div>`
+    ).join("");
+  }
+
+  const selectEl = document.getElementById("oswe-modal-offense-select");
+  if (selectEl) {
+    selectEl.innerHTML =
+      `<option value="">— Pending OSWE Determination —</option>` +
+      CSU_CITED_OFFENSES.map(
+        (cat) =>
+          `<optgroup label="${cat.group}">` +
+          cat.items.map((item) => `<option value="${item}">${item}</option>`).join("") +
+          `</optgroup>`
+      ).join("");
+  }
+}
+
+function toggleHandbookDrawer(forceState) {
+  const box = document.getElementById("oswe-handbook-box");
+  if (typeof forceState === "boolean") {
+    box.classList.toggle("hidden", !forceState);
+  } else {
+    box.classList.toggle("hidden");
+  }
+  document.getElementById("oswe-card-offense").classList.toggle("oswe-active-card", !box.classList.contains("hidden"));
+}
+
+function filterOsweByOffense(keyword) {
+  const searchEl = document.getElementById("oswe-search");
+  if (searchEl) {
+    searchEl.value = keyword;
+  }
+  renderOsweFeed();
+  document.getElementById("oswe-referred-section").scrollIntoView({ behavior: "smooth" });
+}
+
+function selectOsweMode(mode) {
+  osweViewMode = mode;
+  document.getElementById("oswe-card-intake").classList.toggle("oswe-active-card", mode === "ALL");
+  document.getElementById("oswe-card-followup").classList.toggle("oswe-active-card", mode === "FOLLOWUP");
+
+  const statusFilter = document.getElementById("oswe-status-filter");
+  const searchEl = document.getElementById("oswe-search");
+  const pillEl = document.getElementById("oswe-active-filter-pill");
+
+  if (mode === "FOLLOWUP") {
+    if (statusFilter) statusFilter.value = "ALL";
+    if (pillEl) pillEl.textContent = "Pending OSWE review & follow-up";
+  } else {
+    if (statusFilter) statusFilter.value = "ALL";
+    if (searchEl) searchEl.value = "";
+    if (pillEl) pillEl.textContent = "All OCSS referrals";
+  }
+
+  renderOsweFeed();
+  document.getElementById("oswe-referred-section").scrollIntoView({ behavior: "smooth" });
 }
 
 async function loadOsweWorkspace() {
+  populateOsweOffenseCatalog();
   allIncidents = await api("/api/incidents");
-  document.getElementById("oswe-referred-count").textContent = allIncidents.length;
-  renderOsweTable();
+
+  const totalCount = allIncidents.length;
+  const classifiedCount = allIncidents.filter((r) => Boolean(osweDeterminations[r.id]?.offense)).length;
+  const followUpCount = allIncidents.filter((r) => r.status !== "OSWE resolved").length;
+
+  document.getElementById("oswe-referred-count").textContent = totalCount;
+  document.getElementById("oswe-stat-intake").textContent = totalCount;
+  document.getElementById("oswe-stat-classified").textContent = `${classifiedCount}/${totalCount}`;
+  document.getElementById("oswe-stat-followup").textContent = followUpCount;
+
+  renderOsweFeed();
 }
 
-function renderOsweTable() {
+function renderOsweFeed() {
   const q = (document.getElementById("oswe-search").value || "").toLowerCase();
   const st = document.getElementById("oswe-status-filter").value;
 
   const filtered = allIncidents.filter((r) => {
+    const det = osweDeterminations[r.id] || {};
     const matchText =
       r.case_code.toLowerCase().includes(q) ||
       r.title.toLowerCase().includes(q) ||
       (r.reporter_name || "").toLowerCase().includes(q) ||
       (r.reporter_student_id || "").toLowerCase().includes(q) ||
-      (r.campus_locations?.name || "").toLowerCase().includes(q);
+      (r.description || "").toLowerCase().includes(q) ||
+      (r.campus_locations?.name || "").toLowerCase().includes(q) ||
+      (det.offense || "").toLowerCase().includes(q) ||
+      (det.action || "").toLowerCase().includes(q);
+
     const matchStatus = st === "ALL" || r.status === st;
-    return matchText && matchStatus;
+    const matchMode = osweViewMode !== "FOLLOWUP" || r.status !== "OSWE resolved";
+
+    return matchText && matchStatus && matchMode;
   });
 
-  document.getElementById("oswe-register-body").innerHTML = filtered.length
+  document.getElementById("oswe-activity-list").innerHTML = filtered.length
     ? filtered
-        .map(
-          (r) => `
-          <tr>
-            <td><strong>${r.case_code}</strong></td>
-            <td>
-              <strong>${r.reporter_name || "Unidentified Student"}</strong>
-              <div><span class="sid-tag">ID: ${r.reporter_student_id || "N/A"}</span></div>
-            </td>
-            <td>
-              <strong>${r.title}</strong>
-              ${r.description ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px">${r.description}</div>` : ""}
-            </td>
-            <td>${r.campus_locations?.name || "-"}</td>
-            <td>${formatDate(r.reported_at)}</td>
-            <td>${statusBadge(r.status)}</td>
-            <td>
-              <select class="select-sm" onchange="updateOsweReviewStatus(${r.id}, this.value)">
-                <option value="Referred to OSWE" ${r.status === "Referred to OSWE" ? "selected" : ""}>Newly referred</option>
-                <option value="Under OSWE review" ${r.status === "Under OSWE review" ? "selected" : ""}>Under OSWE review</option>
-                <option value="OSWE resolved" ${r.status === "OSWE resolved" ? "selected" : ""}>Review completed</option>
-              </select>
-            </td>
-          </tr>`
-        )
+        .map((r) => {
+          const det = osweDeterminations[r.id] || {};
+          const icon = r.status === "OSWE resolved" ? "&#10003;" : det.offense ? "&#9878;" : "&#9888;";
+          const offenseBadge = det.offense
+            ? `<span class="offense-pill">Cited Offense: ${det.offense}</span>`
+            : `<span class="offense-pill unassigned">Cited Offense: Pending OSWE determination</span>`;
+          const actionLine = det.action
+            ? `<div class="act-time" style="margin-top:4px;color:var(--navy);font-weight:600;">Follow-up: ${det.action}${det.notes ? ` &bull; "${det.notes}"` : ""}</div>`
+            : "";
+
+          return `
+            <div class="oswe-activity-row">
+              <div class="oswe-act-left">
+                <div class="act-icon">${icon}</div>
+                <div>
+                  <div class="act-title">
+                    <strong>${r.case_code}</strong> &bull; ${r.title}
+                    <span class="sid-tag" style="margin-left:6px;">${r.reporter_name || "Student"} (${r.reporter_student_id || "N/A"})</span>
+                  </div>
+                  <div class="act-desc">
+                    Location: <strong>${r.campus_locations?.name || "Campus"}</strong>
+                    ${r.description ? ` &bull; ${r.description}` : ""}
+                  </div>
+                  <div>${offenseBadge}</div>
+                  ${actionLine}
+                  <div class="act-time">Reported ${formatDate(r.reported_at)}</div>
+                </div>
+              </div>
+              <div class="oswe-act-right">
+                ${statusBadge(r.status)}
+                <button type="button" class="btn-white btn-xs" onclick="openOsweClassifyModal(${r.id})">
+                  Classify / Follow-up
+                </button>
+              </div>
+            </div>`;
+        })
         .join("")
-    : `<tr><td colspan="7" style="color:var(--muted)">No OCSS-referred conduct reports in the queue yet.</td></tr>`;
+    : `<p class="panel-sub" style="padding:12px 0;">No OCSS-referred conduct reports match the current filter.</p>`;
 }
 
-async function updateOsweReviewStatus(id, status) {
+function openOsweClassifyModal(id) {
+  const inc = allIncidents.find((i) => i.id === id);
+  if (!inc) return;
+
+  populateOsweOffenseCatalog();
+  const det = osweDeterminations[id] || {};
+
+  document.getElementById("oswe-modal-inc-id").value = id;
+  document.getElementById("oswe-modal-case-title").textContent = `${inc.case_code} — ${inc.title}`;
+  document.getElementById("oswe-modal-student-sub").textContent =
+    `Student: ${inc.reporter_name || "Unidentified"} (ID: ${inc.reporter_student_id || "N/A"}) • Location: ${inc.campus_locations?.name || "Campus"}`;
+
+  document.getElementById("oswe-modal-offense-select").value = det.offense || "";
+  document.getElementById("oswe-modal-status-select").value = inc.status || "Referred to OSWE";
+  document.getElementById("oswe-modal-action-select").value = det.action || "Pending initial assessment";
+  document.getElementById("oswe-modal-notes").value = det.notes || "";
+
+  document.getElementById("oswe-classify-modal").classList.remove("hidden");
+}
+
+function closeOsweClassifyModal() {
+  document.getElementById("oswe-classify-modal").classList.add("hidden");
+}
+
+async function handleSaveOsweDetermination(e) {
+  e.preventDefault();
+  const id = Number(document.getElementById("oswe-modal-inc-id").value);
+  const offense = document.getElementById("oswe-modal-offense-select").value;
+  const status = document.getElementById("oswe-modal-status-select").value;
+  const action = document.getElementById("oswe-modal-action-select").value;
+  const notes = document.getElementById("oswe-modal-notes").value.trim();
+
+  osweDeterminations[id] = { offense, action, notes };
+  localStorage.setItem("ceas_oswe_determinations", JSON.stringify(osweDeterminations));
+
   try {
     await api(`/api/incidents/${id}/status`, {
       method: "PATCH",
       body: JSON.stringify({ status }),
     });
-    showToast("OSWE review status updated");
+    showToast("OSWE cited offense & follow-up saved");
   } catch (err) {
     showToast("Error: " + err.message);
   }
+
+  closeOsweClassifyModal();
   await loadOsweWorkspace();
 }
 

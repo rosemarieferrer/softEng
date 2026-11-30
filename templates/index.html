@@ -28,7 +28,7 @@
       <div class="auth-hero">
         <div class="eyebrow-coral-light" id="auth-eyebrow">CAMPUS SAFETY COMPANION</div>
         <h1>Campus response starts here.</h1>
-        <p id="auth-hero-desc">Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live building and GPS tagging.</p>
+        <p id="auth-hero-desc">Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live area and GPS tagging.</p>
 
         <div class="hero-feature-grid">
           <div class="hero-feat-card">
@@ -39,7 +39,7 @@
           <div class="hero-feat-card">
             <span class="feat-icon">&#128205;</span>
             <strong>Smart Location</strong>
-            <span>Building, room &amp; GPS pin</span>
+            <span>Area tag, identifier &amp; GPS pin</span>
           </div>
         </div>
       </div>
@@ -168,7 +168,7 @@
         <div id="stu-report-card" class="stu-card">
           <div class="eyebrow-coral">EMERGENCY REPORTING</div>
           <h2>Report an incident</h2>
-          <p class="stu-sub">Select the incident category and building location.</p>
+          <p class="stu-sub">Select the incident category and campus area location.</p>
 
           <!-- 2x2 Category Tiles -->
           <div class="cat-grid-2x2" id="stu-category-grid">
@@ -208,18 +208,12 @@
 
             <div class="form-row-responsive">
               <div class="form-group">
-                <label>Building Tag</label>
-                <select id="stu-building-select" required onchange="updateRoomOptions()"></select>
+                <label>Area Tag</label>
+                <select id="stu-area-tag-select" required></select>
               </div>
               <div class="form-group">
-                <label>Room Identifier</label>
-                <select id="stu-room-select">
-                  <option>2nd Floor Reading Area</option>
-                  <option>Main Entrance / Lobby</option>
-                  <option>Ground Floor Hallway</option>
-                  <option>Lecture Room 101</option>
-                  <option>Outdoor Perimeter</option>
-                </select>
+                <label>Area Identifier</label>
+                <input type="text" id="stu-area-input" required placeholder="e.g., 2nd Floor Hallway, Room 104, Main Lobby" />
               </div>
             </div>
 
@@ -257,7 +251,7 @@
           <div class="eyebrow-coral">REPORT LOGGED</div>
           <h2>Help is being coordinated</h2>
           <p class="confirm-desc" id="confirm-summary-text">
-            Medical report at Main Library (2nd Floor Reading Area) has been received by CEAS-OCSS.
+            Medical report at HERO Learning Commons (2nd Floor Reading Area) has been received by CEAS-OCSS.
           </p>
 
           <div class="ref-summary-box">
@@ -378,45 +372,14 @@
 
           <div class="kpi-grid-4" id="dash-kpis"></div>
 
-          <div class="charts-grid">
-            <div class="panel">
-              <div class="panel-head">
-                <div>
-                  <h3>Incident volume &amp; resolution</h3>
-                  <p class="panel-sub">Monthly comparison &bull; live &amp; historical summary</p>
-                </div>
-                <select class="select-sm" id="chart-period" onchange="renderDashboardCharts()">
-                  <option value="6">Last 6 months</option>
-                  <option value="3">Last 3 months</option>
-                </select>
-              </div>
-              <div id="bar-chart-wrap" class="bar-chart-area"></div>
-              <div class="chart-legend">
-                <span><i class="dot coral"></i> Reported incidents</span>
-                <span><i class="dot navy"></i> Resolved incidents</span>
-              </div>
-            </div>
-
-            <div class="panel">
-              <div class="panel-head">
-                <div>
-                  <h3>Incidents by category</h3>
-                  <p class="panel-sub">Distribution of recorded cases</p>
-                </div>
-                <button class="btn-white btn-xs" onclick="navigate('incidents')">All records</button>
-              </div>
-              <div class="donut-layout" id="donut-chart-wrap"></div>
-            </div>
-          </div>
-
-          <div class="bottom-grid">
+          <div class="bottom-grid mt-20">
             <div class="panel">
               <div class="panel-head">
                 <div>
                   <h3>Recently resolved incidents</h3>
                   <p class="panel-sub">Latest closed records and outcomes</p>
                 </div>
-                <button class="btn-white btn-xs" onclick="navigate('incidents')">View all</button>
+                <button class="btn-white btn-xs" onclick="openFilteredIncidents('RESOLVED_ALL')">View all</button>
               </div>
               <div class="table-wrap">
                 <table>
@@ -469,11 +432,12 @@
               <input type="text" id="inc-search" class="search-input" placeholder="Search case, student name, ID, or location..." oninput="renderIncidentsTable()" />
               <select id="inc-status-filter" class="filter-select" onchange="renderIncidentsTable()">
                 <option value="ALL">All statuses</option>
+                <option value="OPEN_ACTIVE">Open / Active (All unresolved)</option>
                 <option value="Under review">Under review</option>
                 <option value="Pending">Open / Pending</option>
                 <option value="Verified">Verified</option>
                 <option value="Referred to OSWE">Referred to OSWE</option>
-                <option value="Closed">Resolved</option>
+                <option value="RESOLVED_ALL">Resolved</option>
               </select>
             </div>
 
@@ -502,7 +466,7 @@
             <div>
               <div class="eyebrow-coral">PERFORMANCE &amp; INSIGHTS</div>
               <h1>Incident data reports</h1>
-              <p class="page-sub">A summary of historical incidents, resolution outcomes, and response performance.</p>
+              <p class="page-sub">A summary of historical incidents, resolution outcomes, category distribution, and response performance.</p>
             </div>
             <div class="head-actions">
               <button class="btn-white" onclick="window.print()">Print report</button>
@@ -511,10 +475,41 @@
           </div>
 
           <div class="info-banner">
-            Report period: Active Academic Year &bull; Live campus database metrics and CSV export.
+            Report period: Active Academic Year &bull; Live campus database metrics, visual trends, and CSV export.
           </div>
 
           <div class="kpi-grid-3" id="reports-kpis"></div>
+
+          <div class="charts-grid mt-20">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Incident volume &amp; resolution</h3>
+                  <p class="panel-sub">Monthly comparison &bull; tracks reporting intake vs. closure rate</p>
+                </div>
+                <select class="select-sm" id="chart-period" onchange="renderReportsCharts()">
+                  <option value="6">Last 6 months</option>
+                  <option value="3">Last 3 months</option>
+                </select>
+              </div>
+              <div id="bar-chart-wrap" class="bar-chart-area"></div>
+              <div class="chart-legend">
+                <span><i class="dot coral"></i> Reported incidents</span>
+                <span><i class="dot navy"></i> Resolved incidents</span>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h3>Incidents by category</h3>
+                  <p class="panel-sub">Distribution of recorded cases (click a category to inspect)</p>
+                </div>
+                <button class="btn-white btn-xs" onclick="navigate('incidents')">All records</button>
+              </div>
+              <div class="donut-layout" id="donut-chart-wrap"></div>
+            </div>
+          </div>
 
           <div class="panel mt-20">
             <div class="panel-head">
@@ -679,23 +674,80 @@
     </header>
 
     <main class="oswe-container">
-      <!-- Authenticated OSWE Queue (Displays ONLY OCSS-referred reports) -->
-      <section id="oswe-referred-section" class="panel" style="margin-bottom:32px;">
+      <!-- TOP: 3 Interactive Handoff & Determination Cards -->
+      <section class="oswe-handoff-section" style="margin-bottom:24px;">
+        <h2>A clear handoff from Security to OSWE.</h2>
+        <p class="oswe-handoff-sub">This portal is designed for receiving OCSS referrals and determining cited CSU Student Handbook offenses&mdash;not for automatic disciplinary decisions.</p>
+
+        <div class="oswe-3col">
+          <!-- Card 1: Centralized report intake -->
+          <div id="oswe-card-intake" class="oswe-feat-card oswe-clickable oswe-active-card" onclick="selectOsweMode('ALL')" title="Click to display all reports forwarded from OCSS">
+            <div class="oswe-card-top-row">
+              <div class="oswe-card-icon blue" style="margin-bottom:0;">&#128229;</div>
+              <span class="oswe-card-stat" id="oswe-stat-intake">0</span>
+            </div>
+            <h3>Centralized report intake</h3>
+            <p>View all incident reports forwarded from OCSS security personnel.</p>
+            <span class="kpi-action-hint">Display all OCSS referrals &rarr;</span>
+          </div>
+
+          <!-- Card 2: Cited offense classification (replaces Student identification) -->
+          <div id="oswe-card-offense" class="oswe-feat-card oswe-clickable" onclick="toggleHandbookDrawer(true)" title="Click to view CSU Cited Offenses and classify violations">
+            <div class="oswe-card-top-row">
+              <div class="oswe-card-icon cyan" style="margin-bottom:0;">&#9878;</div>
+              <span class="oswe-card-stat" id="oswe-stat-classified">0</span>
+            </div>
+            <h3>Cited offense classification</h3>
+            <p>Determine which CSU Student Handbook offense applies to each referred case.</p>
+            <span class="kpi-action-hint">Browse CSU cited offenses &rarr;</span>
+          </div>
+
+          <!-- Card 3: Review and follow-up -->
+          <div id="oswe-card-followup" class="oswe-feat-card oswe-clickable" onclick="selectOsweMode('FOLLOWUP')" title="Click to filter cases needing OSWE deliberation or follow-up">
+            <div class="oswe-card-top-row">
+              <div class="oswe-card-icon purple" style="margin-bottom:0;">&#128269;</div>
+              <span class="oswe-card-stat" id="oswe-stat-followup">0</span>
+            </div>
+            <h3>Review and follow-up</h3>
+            <p>Track pending conferences, missing statements, and OSWE follow-up actions.</p>
+            <span class="kpi-action-hint">View pending follow-ups &rarr;</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Collapsible CSU Student Handbook Cited Offenses Reference & Filter Panel -->
+      <section id="oswe-handbook-box" class="panel hidden" style="margin-bottom:24px;">
         <div class="panel-head">
           <div>
-            <div class="eyebrow-coral">FORWARDED BY OCSS</div>
-            <h3>Referred student conduct reports (<span id="oswe-referred-count">0</span>)</h3>
-            <p class="panel-sub">Only incident reports explicitly forwarded by OCSS appear here. Routine medical or facility incidents without conduct violations are excluded.</p>
+            <div class="eyebrow-coral">CARAGA STATE UNIVERSITY CODE OF STUDENT CONDUCT</div>
+            <h3>Description and Functional Definition of Cited Offenses</h3>
+            <p class="panel-sub">Click any offense category below to filter matching cases, or click <strong>Classify / Follow-up</strong> on any report below to assign a specific offense.</p>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn-white btn-xs" onclick="filterOsweByOffense('')">Show all</button>
+            <button type="button" class="btn-white btn-xs" onclick="toggleHandbookDrawer(false)">Close</button>
+          </div>
+        </div>
+        <div class="oswe-offense-grid" id="oswe-offense-catalog"></div>
+      </section>
+
+      <!-- BOTTOM: Recent Activities Style Queue of Forwarded Reports -->
+      <section id="oswe-referred-section" class="panel" style="margin-bottom:24px;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow-coral" id="oswe-queue-eyebrow">FORWARDED BY OCSS</div>
+            <h3>Recent referred conduct reports (<span id="oswe-referred-count">0</span>)</h3>
+            <p class="panel-sub" id="oswe-queue-sub">All incident reports forwarded by OCSS appear here. Click <strong>Classify / Follow-up</strong> on a report to determine the violated CSU offense.</p>
           </div>
           <div style="display:flex;gap:8px;align-items:center;">
-            <button type="button" class="btn-white btn-xs" onclick="toggleHandbookDrawer()">Handbook categories</button>
-            <button type="button" class="btn-white btn-xs" onclick="loadOsweWorkspace()">Refresh queue</button>
+            <span class="tag-pill" id="oswe-active-filter-pill">All OCSS referrals</span>
+            <button type="button" class="btn-white btn-xs" onclick="loadOsweWorkspace()">Refresh</button>
           </div>
         </div>
 
         <div class="filter-bar">
-          <input type="text" id="oswe-search" class="search-input" placeholder="Search case ID, student name, ID, or building..." oninput="renderOsweTable()" />
-          <select id="oswe-status-filter" class="filter-select" onchange="renderOsweTable()">
+          <input type="text" id="oswe-search" class="search-input" placeholder="Search case ID, student name, ID, cited offense, or location..." oninput="renderOsweFeed()" />
+          <select id="oswe-status-filter" class="filter-select" onchange="renderOsweFeed()">
             <option value="ALL">All referred cases</option>
             <option value="Referred to OSWE">Newly referred</option>
             <option value="Under OSWE review">Under OSWE review</option>
@@ -703,82 +755,68 @@
           </select>
         </div>
 
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>CASE ID</th>
-                <th>STUDENT IDENTIFIED</th>
-                <th>REFERRED INCIDENT DETAILS</th>
-                <th>LOCATION</th>
-                <th>REPORTED</th>
-                <th>STATUS</th>
-                <th>OSWE REVIEW</th>
-              </tr>
-            </thead>
-            <tbody id="oswe-register-body"></tbody>
-          </table>
-        </div>
+        <div id="oswe-activity-list" class="oswe-activity-feed"></div>
       </section>
 
-      <!-- Collapsible CSU Handbook Categories Drawer -->
-      <section id="oswe-handbook-box" class="panel hidden" style="margin-bottom:28px;">
-        <div class="panel-head">
-          <div>
-            <h3>CSU Student Handbook Categories</h3>
-            <p class="panel-sub">Standardized classifications for OCSS-referred conduct reports</p>
-          </div>
-          <button type="button" class="btn-white btn-xs" onclick="toggleHandbookDrawer()">Close</button>
-        </div>
-        <div class="oswe-3col" style="margin-top:10px;">
-          <div class="oswe-feat-card">
-            <strong>Category A &bull; Campus Safety &amp; Order</strong>
-            <p>Unauthorized entry, perimeter breaches, disturbance of academic activities, or non-compliance with security protocols.</p>
-          </div>
-          <div class="oswe-feat-card">
-            <strong>Category B &bull; Facility &amp; Property Conduct</strong>
-            <p>Vandalism, tampering with safety equipment, or unauthorized use of university laboratories and buildings.</p>
-          </div>
-          <div class="oswe-feat-card">
-            <strong>Category C &bull; Student Welfare &amp; Grievances</strong>
-            <p>Interpersonal disputes, harassment referrals, and welfare interventions requiring OSWE counseling or mediation.</p>
-          </div>
-        </div>
-      </section>
-
-      <!-- Bottom Handoff Cards & Privacy Notice -->
-      <section class="oswe-handoff-section">
-        <h2>A clear handoff from Security to OSWE.</h2>
-        <p class="oswe-handoff-sub">This portal is designed for receiving reports&mdash;not for public incident reporting or automatic disciplinary decisions.</p>
-
-        <div class="oswe-3col">
-          <div class="oswe-feat-card">
-            <div class="oswe-card-icon blue">&#128229;</div>
-            <h3>Centralized report intake</h3>
-            <p>Receive submitted incident files and details from authorized security personnel.</p>
-          </div>
-          <div class="oswe-feat-card">
-            <div class="oswe-card-icon cyan">&#128179;</div>
-            <h3>Student identification</h3>
-            <p>Record and verify the student ID supplied in the security report.</p>
-          </div>
-          <div class="oswe-feat-card">
-            <div class="oswe-card-icon purple">&#128269;</div>
-            <h3>Review and follow-up</h3>
-            <p>Track receipt, review status, missing information, and OSWE follow-up.</p>
-          </div>
-        </div>
-
-        <div class="oswe-privacy-banner">
-          <strong>Privacy and due process:</strong> Reports are allegations or referrals, not findings of responsibility. Access should be limited to authorized personnel, and records should be handled under CSU policies and applicable privacy requirements.
-        </div>
-      </section>
+      <div class="oswe-privacy-banner">
+        <strong>Privacy and due process:</strong> Reports forwarded by OCSS are referrals, not findings of responsibility. OSWE determines applicable provisions under the Caraga State University Code of Student Conduct with proper due process.
+      </div>
 
       <footer class="oswe-footer">
         <div>OSWE &bull; Caraga State University &bull; Student welfare and conduct report intake</div>
         <div>Prototype interface &mdash; sample data only; no real student records or files are stored.</div>
       </footer>
     </main>
+  </div>
+
+  <!-- OSWE OFFENSE DETERMINATION & FOLLOW-UP MODAL -->
+  <div id="oswe-classify-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeOsweClassifyModal()">
+    <div class="modal-card" style="max-width:600px;width:95%;">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow-coral">OSWE CONDUCT DETERMINATION</div>
+          <h3 id="oswe-modal-case-title">Classify Cited Offense &amp; Follow-Up</h3>
+          <p class="panel-sub" id="oswe-modal-student-sub">Determine violated CSU policy and record next steps</p>
+        </div>
+        <button type="button" class="btn-white btn-xs" onclick="closeOsweClassifyModal()">X</button>
+      </div>
+      <form onsubmit="handleSaveOsweDetermination(event)" class="mt-12">
+        <input type="hidden" id="oswe-modal-inc-id" />
+        <div class="form-group">
+          <label>Cited Offense (Caraga State University Code of Student Conduct)</label>
+          <select id="oswe-modal-offense-select" required></select>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>OSWE Review Status</label>
+            <select id="oswe-modal-status-select">
+              <option value="Referred to OSWE">Newly referred</option>
+              <option value="Under OSWE review">Under OSWE review</option>
+              <option value="OSWE resolved">Review completed</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Follow-up Action</label>
+            <select id="oswe-modal-action-select">
+              <option value="Pending initial assessment">Pending initial assessment</option>
+              <option value="Summon student for conference">Summon student for conference</option>
+              <option value="Request missing statement from OCSS">Request missing statement from OCSS</option>
+              <option value="Issue written warning / counseling">Issue written warning / counseling</option>
+              <option value="Refer to Committee on Student Discipline">Refer to Committee on Student Discipline</option>
+              <option value="Dismissed — no conduct violation">Dismissed — no conduct violation</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>OSWE Officer Notes / Due Process Remarks</label>
+          <textarea id="oswe-modal-notes" rows="3" placeholder="Document findings, student explanation, or scheduled conference date..."></textarea>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-white" onclick="closeOsweClassifyModal()">Cancel</button>
+          <button type="submit" class="btn-coral">Save determination</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- LOG INCIDENT MODAL (OCSS) -->
@@ -818,7 +856,7 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Campus location</label>
+            <label>Area Tag</label>
             <select id="modal-inc-location" required></select>
           </div>
         </div>
@@ -840,6 +878,38 @@
           <button type="submit" class="btn-coral">Save incident</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- RESPONSE TIME BREAKDOWN MODAL (OCSS) -->
+  <div id="response-time-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeResponseTimeModal()">
+    <div class="modal-card" style="max-width:680px;width:95%;">
+      <div class="panel-head">
+        <div>
+          <div class="eyebrow-coral">PERFORMANCE BREAKDOWN</div>
+          <h3>Response time by incident</h3>
+          <p class="panel-sub" id="rt-modal-subtitle">Duration from report submission to case resolution</p>
+        </div>
+        <button type="button" class="btn-white btn-xs" onclick="closeResponseTimeModal()">X</button>
+      </div>
+      <div class="table-wrap mt-12">
+        <table>
+          <thead>
+            <tr>
+              <th>CASE ID</th>
+              <th>INCIDENT</th>
+              <th>REPORTED</th>
+              <th>RESOLVED</th>
+              <th>DURATION</th>
+            </tr>
+          </thead>
+          <tbody id="rt-breakdown-body"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions mt-12">
+        <button type="button" class="btn-white" onclick="closeResponseTimeModal()">Close</button>
+        <button type="button" class="btn-coral" onclick="closeResponseTimeModal(); openFilteredIncidents('RESOLVED_ALL');">View resolved records</button>
+      </div>
     </div>
   </div>
 
