@@ -4,7 +4,6 @@ import os
 import re
 from datetime import datetime, timezone
 from functools import wraps
-
 from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, render_template, request, session
 from supabase import Client, create_client
@@ -14,7 +13,6 @@ load_dotenv()
 
 app = Flask(__name__)
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "ceas-super-secret-key-change-me")
-
 app.config["SESSION_COOKIE_HTTPONLY"] = True
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 if os.getenv("VERCEL") == "1":
@@ -27,6 +25,8 @@ if not SUPABASE_URL or not SUPABASE_KEY:
     raise RuntimeError("Missing SUPABASE_URL or SUPABASE_KEY environment variables.")
 
 supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)
+
+OSWE_STATUSES = ("Referred to OSWE", "Under OSWE review", "OSWE resolved")
 
 
 @app.errorhandler(Exception)
@@ -43,7 +43,7 @@ def student_id_to_internal_email(student_id: str) -> str:
 
 
 def parse_user_identity(full_name_raw, email=""):
-    """Extracts clean name and Student ID from stored full_name ('Juan Dela Cruz [2023-01482]')."""
+    """Extracts clean name and Student ID from stored full name ('Juan Dela Cruz [2023-01482]')."""
     raw = (full_name_raw or "").strip()
     m = re.match(r"^(.*?)\s*\[([^\]]+)\]$", raw)
     if m:
@@ -56,11 +56,17 @@ def parse_user_identity(full_name_raw, email=""):
 
 
 def ensure_demo_users():
-    """Seeds default OCSS personnel account and an optional sample student ID account."""
+    """Seeds default OCSS, OSWE, and sample Student ID accounts."""
     demo_accounts = [
         ("Safety Administrator", "admin@ceas-ocss.demo", "demo1234", "ocss"),
         ("Safety Administrator", "ocss@ceas.demo", "demo1234", "ocss"),
-        ("Juan Dela Cruz [2023-01482]", student_id_to_internal_email("2023-01482"), "demo1234", "student_faculty"),
+        ("OSWE Conduct Officer", "oswe@carsu.edu.ph", "demo1234", "oswe"),
+        (
+            "Juan Dela Cruz [2023-01482]",
+            student_id_to_internal_email("2023-01482"),
+            "demo1234",
+            "student_faculty",
+        ),
     ]
     for full_name, email, pw, role in demo_accounts:
         exists = supabase.table("users").select("id").eq("email", email).execute().data
@@ -113,11 +119,15 @@ def role_required(*allowed_roles):
             if allowed_roles and user["role"] not in allowed_roles:
                 return jsonify({"error": "Forbidden for your role"}), 403
             return f(*args, **kwargs)
+
         return wrapped
+
     return decorator
 
 
-# -------------------- VIEWS & HEALTH --------------------
+# ==================== VIEWS & HEALTH ====================
+
+
 @app.route("/")
 def index():
     return render_template("index.html")
@@ -128,7 +138,9 @@ def health():
     return jsonify({"status": "ok", "service": "CEAS-OCSS"})
 
 
-# -------------------- AUTH --------------------
+# ==================== AUTH ====================
+
+
 @app.route("/api/auth/me", methods=["GET"])
 def auth_me():
     return jsonify({"user": session.get("user")})
@@ -227,7 +239,9 @@ def auth_logout():
     return jsonify({"ok": True})
 
 
-# -------------------- CAMPUS LOCATIONS --------------------
+# ==================== CAMPUS LOCATIONS ====================
+
+
 @app.route("/api/locations", methods=["GET"])
 @role_required("student_faculty", "ocss", "oswe")
 def get_locations():
@@ -242,7 +256,9 @@ def get_locations():
     return jsonify(res.data)
 
 
-# -------------------- INCIDENTS --------------------
+# ==================== INCIDENTS ====================
+
+
 @app.route("/api/incidents", methods=["GET"])
 @role_required("student_faculty", "ocss", "oswe")
 def get_incidents():
@@ -254,18 +270,23 @@ def get_incidents():
     )
     if user["role"] == "student_faculty":
         query = query.eq("reporter_id", user["id"])
+    elif user["role"] == "oswe":
+        # Only reports explicitly forwarded/referred by OCSS appear in OSWE
+        query = query.in_("status", list(OSWE_STATUSES))
 
     rows = query.execute().data
+
     for r in rows:
         u_obj = r.get("users") or {}
         rep_name, rep_sid = parse_user_identity(u_obj.get("full_name"), u_obj.get("email", ""))
         desc = r.get("description") or ""
-        m = re.search(r"Reporter:\s*([^•(]+)\(([^)]+)\)", desc)
+        m = re.search(r"Reporter:\s*([^(]+)\(([^)]+)\)", desc)
         if m:
             rep_name = m.group(1).strip()
             rep_sid = m.group(2).strip()
         r["reporter_name"] = rep_name or "Campus Reporter"
         r["reporter_student_id"] = rep_sid or "N/A"
+
     return jsonify(rows)
 
 
@@ -281,13 +302,11 @@ def create_incident():
     gps = (data.get("gps") or "").strip()
     description = (data.get("description") or "").strip()
     status = data.get("status", "Under review")
-
     rep_name = (data.get("reporter_name") or user.get("name") or "").strip()
     rep_sid = (data.get("reporter_student_id") or user.get("student_id") or "").strip()
 
     if not location_id:
         return jsonify({"error": "Campus building location is required."}), 400
-
     if not title:
         title = f"{category} report"
 
@@ -325,16 +344,26 @@ def create_incident():
     created["reporter_student_id"] = rep_sid
 
     who_tag = f"{rep_name} ({rep_sid})" if rep_sid else rep_name
-    log_audit("New incident report received", case_code, f"{category} by {who_tag} • {room or 'Campus'}")
+    log_audit("Incident report received", case_code, f"{category} by {who_tag} • {room or 'Campus'}")
     return jsonify(created), 201
 
 
 @app.route("/api/incidents/<int:incident_id>/status", methods=["PATCH"])
-@role_required("ocss")
+@role_required("ocss", "oswe")
 def update_incident_status(incident_id):
     data = request.get_json() or {}
     new_status = data.get("status")
-    if new_status not in ("Pending", "Verified", "Under review", "Sanctioned", "Closed"):
+    allowed_statuses = (
+        "Pending",
+        "Verified",
+        "Under review",
+        "Sanctioned",
+        "Closed",
+        "Referred to OSWE",
+        "Under OSWE review",
+        "OSWE resolved",
+    )
+    if new_status not in allowed_statuses:
         return jsonify({"error": "Invalid status."}), 400
 
     existing = supabase.table("incidents").select("*").eq("id", incident_id).limit(1).execute().data
@@ -343,9 +372,9 @@ def update_incident_status(incident_id):
 
     now_dt = datetime.now(timezone.utc)
     update_data = {"status": new_status}
-    if new_status == "Verified":
+    if new_status in ("Verified", "Referred to OSWE"):
         update_data["verified_at"] = now_dt.isoformat()
-    elif new_status == "Closed":
+    elif new_status in ("Closed", "OSWE resolved"):
         update_data["closed_at"] = now_dt.isoformat()
         if data.get("response_time_min") is not None:
             update_data["response_time_min"] = float(data["response_time_min"])
@@ -355,12 +384,20 @@ def update_incident_status(incident_id):
             update_data["response_time_min"] = max(mins, 1.0)
 
     updated = supabase.table("incidents").update(update_data).eq("id", incident_id).execute().data[0]
-    action_label = f"Incident {updated['case_code']} marked resolved" if new_status == "Closed" else f"Incident {updated['case_code']} updated to {new_status}"
+    if new_status == "Referred to OSWE":
+        action_label = f"Incident {updated['case_code']} referred to OSWE"
+    elif new_status in ("Closed", "OSWE resolved"):
+        action_label = f"Incident {updated['case_code']} marked resolved"
+    else:
+        action_label = f"Incident {updated['case_code']} updated to {new_status}"
+
     log_audit(action_label, updated["case_code"], f"{updated['title']} • Status: {new_status}")
     return jsonify(updated)
 
 
-# -------------------- EXTERNAL REFERRALS & MESSAGES --------------------
+# ==================== EXTERNAL REFERRALS & MESSAGES ====================
+
+
 @app.route("/api/referrals", methods=["GET"])
 @role_required("ocss")
 def get_referrals():
@@ -413,7 +450,9 @@ def send_referral():
     return jsonify(created), 201
 
 
-# -------------------- AUDIT LOGS & CSV EXPORT --------------------
+# ==================== AUDIT LOGS & CSV EXPORT ====================
+
+
 @app.route("/api/audit-logs", methods=["GET"])
 @role_required("ocss", "oswe")
 def get_audit_logs():
@@ -458,7 +497,6 @@ def export_csv():
                 r.get("closed_at") or "",
             ]
         )
-
     return Response(
         output.getvalue(),
         mimetype="text/csv",

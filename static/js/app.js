@@ -100,30 +100,53 @@ function formatDate(iso) {
 }
 
 function statusBadge(status) {
-  if (status === "Closed") return `<span class="pill-badge pill-resolved">Resolved</span>`;
-  if (status === "Under review" || status === "Verified") return `<span class="pill-badge pill-review">Under review</span>`;
+  if (status === "Closed" || status === "OSWE resolved") {
+    return `<span class="pill-badge pill-resolved">Resolved</span>`;
+  }
+  if (status === "Referred to OSWE") {
+    return `<span class="pill-badge pill-referred">Referred to OSWE</span>`;
+  }
+  if (status === "Under OSWE review") {
+    return `<span class="pill-badge pill-review">Under OSWE review</span>`;
+  }
+  if (status === "Under review" || status === "Verified") {
+    return `<span class="pill-badge pill-review">${status}</span>`;
+  }
   return `<span class="pill-badge pill-open">Open</span>`;
 }
 
-// ==================== AUTH ====================
+function togglePasswordVisibility(inputId, btn) {
+  const inp = document.getElementById(inputId);
+  if (!inp) return;
+  const isHidden = inp.type === "password";
+  inp.type = isHidden ? "text" : "password";
+  btn.setAttribute("aria-label", isHidden ? "Hide password" : "Show password");
+}
+
+/* ==================== AUTH ==================== */
 function setLoginRole(role) {
   loginRoleMode = role;
   const isStudent = role === "student";
-  document.getElementById("role-btn-student").classList.toggle("active", isStudent);
-  document.getElementById("role-btn-ocss").classList.toggle("active", !isStudent);
+  const isOcss = role === "ocss";
+  const isOswe = role === "oswe";
 
-  // Toggle Login fields (Student ID vs OCSS Email)
+  document.getElementById("role-btn-student").classList.toggle("active", isStudent);
+  document.getElementById("role-btn-ocss").classList.toggle("active", isOcss);
+  document.getElementById("role-btn-oswe").classList.toggle("active", isOswe);
+
   document.getElementById("login-sid-group").classList.toggle("hidden", !isStudent);
   document.getElementById("login-student-id").required = isStudent;
   document.getElementById("login-email-group").classList.toggle("hidden", isStudent);
   document.getElementById("login-email").required = !isStudent;
 
-  // Clear password so there is no hardcoded standard password
   document.getElementById("login-student-id").value = "";
-  document.getElementById("login-email").value = isStudent ? "" : "admin@ceas-ocss.demo";
+  document.getElementById("login-email").value = isStudent
+    ? ""
+    : isOcss
+    ? "admin@ceas-ocss.demo"
+    : "oswe@carsu.edu.ph";
   document.getElementById("login-password").value = "";
 
-  // Toggle Register fields (Student ID vs OCSS Email)
   document.getElementById("reg-sid-group").classList.toggle("hidden", !isStudent);
   document.getElementById("reg-student-id").required = isStudent;
   document.getElementById("reg-email-group").classList.toggle("hidden", isStudent);
@@ -131,21 +154,31 @@ function setLoginRole(role) {
 
   document.getElementById("auth-eyebrow").textContent = isStudent
     ? "CAMPUS SAFETY COMPANION"
-    : "AUTHORIZED PERSONNEL PORTAL";
+    : isOcss
+    ? "AUTHORIZED PERSONNEL PORTAL"
+    : "OFFICE OF STUDENT WELFARE & ENGAGEMENT";
+
   document.getElementById("auth-subtitle").textContent = isStudent
     ? "Log in with your Student ID number and password."
-    : "Log in with your OCSS personnel account to continue.";
+    : isOcss
+    ? "Log in with your OCSS personnel account to continue."
+    : "Log in with your OSWE staff account to review OCSS-referred reports.";
 
   if (isStudent) {
     document.getElementById("helper-title").textContent = "Variable Student ID & Password";
     document.getElementById("helper-line-1").textContent =
       "Use your registered Student ID and custom password, or click 'Create account' to register a new ID.";
     document.getElementById("helper-line-2").textContent = "Click here to auto-fill sample ID: 2023-01482";
-  } else {
+  } else if (isOcss) {
     document.getElementById("helper-title").textContent = "OCSS Demo account";
     document.getElementById("helper-line-1").textContent = "admin@ceas-ocss.demo";
     document.getElementById("helper-line-2").textContent = "demo1234";
+  } else {
+    document.getElementById("helper-title").textContent = "OSWE Staff Demo account";
+    document.getElementById("helper-line-1").textContent = "oswe@carsu.edu.ph";
+    document.getElementById("helper-line-2").textContent = "demo1234";
   }
+
   document.getElementById("auth-error").classList.add("hidden");
 }
 
@@ -153,8 +186,11 @@ function fillDemoCredentials() {
   if (loginRoleMode === "student") {
     document.getElementById("login-student-id").value = "2023-01482";
     document.getElementById("login-password").value = "demo1234";
-  } else {
+  } else if (loginRoleMode === "ocss") {
     document.getElementById("login-email").value = "admin@ceas-ocss.demo";
+    document.getElementById("login-password").value = "demo1234";
+  } else {
+    document.getElementById("login-email").value = "oswe@carsu.edu.ph";
     document.getElementById("login-password").value = "demo1234";
   }
 }
@@ -167,12 +203,16 @@ function switchAuthTab(tab) {
   document.getElementById("tab-register").classList.toggle("active", !isLogin);
   document.getElementById("auth-heading").textContent = isLogin ? "Welcome back" : "Create account";
   document.getElementById("auth-subtitle").textContent = isLogin
-    ? (loginRoleMode === "student"
-        ? "Log in with your Student ID number and password."
-        : "Log in with your OCSS personnel account to continue.")
-    : (loginRoleMode === "student"
-        ? "Register your Student ID number and set your own password."
-        : "Register an OCSS personnel account.");
+    ? loginRoleMode === "student"
+      ? "Log in with your Student ID number and password."
+      : loginRoleMode === "ocss"
+      ? "Log in with your OCSS personnel account to continue."
+      : "Log in with your OSWE staff account to review OCSS-referred reports."
+    : loginRoleMode === "student"
+    ? "Register your Student ID number and set your own password."
+    : loginRoleMode === "ocss"
+    ? "Register an OCSS personnel account."
+    : "Register an OSWE staff account.";
   document.getElementById("auth-error").classList.add("hidden");
 }
 
@@ -188,7 +228,7 @@ async function handleLogin(e) {
             password: document.getElementById("login-password").value,
           }
         : {
-            login_type: "ocss",
+            login_type: loginRoleMode,
             email: document.getElementById("login-email").value,
             password: document.getElementById("login-password").value,
           };
@@ -217,7 +257,7 @@ async function handleRegister(e) {
         student_id: isStudent ? document.getElementById("reg-student-id").value : "",
         email: isStudent ? "" : document.getElementById("reg-email").value,
         password: document.getElementById("reg-password").value,
-        role: isStudent ? "student_faculty" : "ocss",
+        role: isStudent ? "student_faculty" : loginRoleMode,
       }),
     });
     await initApp(data.user);
@@ -233,49 +273,57 @@ async function handleLogout() {
   currentUser = null;
   document.getElementById("app-shell").classList.add("hidden");
   document.getElementById("student-shell").classList.add("hidden");
+  document.getElementById("oswe-shell").classList.add("hidden");
   document.getElementById("auth-screen").classList.remove("hidden");
   document.getElementById("signout-banner").classList.remove("hidden");
   document.getElementById("login-password").value = "";
 }
 
-// ==================== APP ROUTER ====================
+/* ==================== APP ROUTER ==================== */
 async function initApp(user) {
   currentUser = user;
   document.getElementById("auth-screen").classList.add("hidden");
 
   if (user.role === "student_faculty") {
     document.getElementById("app-shell").classList.add("hidden");
+    document.getElementById("oswe-shell").classList.add("hidden");
     document.getElementById("student-shell").classList.remove("hidden");
-
     const sidText = user.student_id ? ` • ${user.student_id}` : "";
     document.getElementById("stu-user-badge").textContent = `${user.name}${sidText}`;
     document.getElementById("stu-reporter-name").value = user.name || "";
     document.getElementById("stu-reporter-id").value = user.student_id || "";
-
     await loadStudentPortal();
+  } else if (user.role === "oswe") {
+    document.getElementById("app-shell").classList.add("hidden");
+    document.getElementById("student-shell").classList.add("hidden");
+    document.getElementById("oswe-shell").classList.remove("hidden");
+    document.getElementById("oswe-user-badge").textContent = user.name || "OSWE Officer";
+    document.getElementById("oswe-user-badge").classList.remove("hidden");
+    document.getElementById("oswe-top-signin-btn").classList.add("hidden");
+    document.getElementById("oswe-top-logout-btn").classList.remove("hidden");
+    document.getElementById("oswe-referred-section").classList.remove("hidden");
+    await loadOsweWorkspace();
   } else {
     document.getElementById("student-shell").classList.add("hidden");
+    document.getElementById("oswe-shell").classList.add("hidden");
     document.getElementById("app-shell").classList.remove("hidden");
-
     const initials = (user.name || "SA")
       .split(" ")
       .map((p) => p[0])
       .join("")
       .slice(0, 2)
       .toUpperCase();
-
     document.getElementById("sidebar-avatar").textContent = initials;
     document.getElementById("header-avatar").textContent = initials;
     document.getElementById("sidebar-user-name").textContent = user.name;
     document.getElementById("header-user-name").textContent = user.name;
     document.getElementById("greeting-name").textContent = user.name.split(" ")[0];
-
     await refreshAllData();
     navigate("dashboard");
   }
 }
 
-// ==================== STUDENT / FACULTY DASHBOARD ====================
+/* ==================== STUDENT / FACULTY DASHBOARD ==================== */
 async function loadStudentPortal() {
   const [locations, incidents] = await Promise.all([api("/api/locations"), api("/api/incidents")]);
   allLocations = locations;
@@ -332,7 +380,7 @@ async function handleStudentSubmitReport(e) {
   const created = await api("/api/incidents", {
     method: "POST",
     body: JSON.stringify({
-      title: `${selectedStuCategory} • ${buildingName}`,
+      title: `${selectedStuCategory} — ${buildingName}`,
       category: selectedStuCategory,
       location_id: bSelect.value,
       reporter_name: repName,
@@ -378,7 +426,7 @@ function renderStudentHistory() {
     ? allIncidents
         .map((r) => {
           const building = r.campus_locations?.name || "Campus";
-          const firstSegment = (r.description || "").split("•")[0]?.trim() || "";
+          const firstSegment = (r.description || "").split("•")[0]?.trim();
           const roomPart = firstSegment && !firstSegment.startsWith("Reporter:") ? firstSegment : "Campus area";
           const repName = r.reporter_name || currentUser?.name || "Student";
           const repSid = r.reporter_student_id || currentUser?.student_id || "N/A";
@@ -396,7 +444,7 @@ function renderStudentHistory() {
     : `<div class="stu-report-item-card"><div class="stu-report-sub">No reports submitted yet.</div></div>`;
 }
 
-// ==================== OCSS DESKTOP WORKSPACE ====================
+/* ==================== OCSS DESKTOP WORKSPACE ==================== */
 async function refreshAllData() {
   const [incidents, locations, referrals, logs] = await Promise.all([
     api("/api/incidents"),
@@ -443,8 +491,8 @@ function navigate(view) {
 
 function renderDashboard() {
   const total = allIncidents.length;
-  const resolved = allIncidents.filter((i) => i.status === "Closed");
-  const open = allIncidents.filter((i) => i.status !== "Closed");
+  const resolved = allIncidents.filter((i) => i.status === "Closed" || i.status === "OSWE resolved");
+  const open = allIncidents.filter((i) => i.status !== "Closed" && i.status !== "OSWE resolved");
   const followUp = allIncidents.filter((i) => i.status === "Under review" || i.status === "Pending").length;
   const rate = total ? ((resolved.length / total) * 100).toFixed(1) : "0.0";
 
@@ -453,22 +501,22 @@ function renderDashboard() {
 
   document.getElementById("dash-kpis").innerHTML = `
     <div class="kpi-card">
-      <div class="kpi-top"><span>Total incidents recorded</span><span class="kpi-icon-box">☰</span></div>
+      <div class="kpi-top"><span>Total incidents recorded</span><span class="kpi-icon-box">&#9888;</span></div>
       <div class="kpi-val">${total}</div>
-      <div class="kpi-foot"><span class="green">↑ Live</span> campus incident register</div>
+      <div class="kpi-foot"><span class="green">&#8593; Live</span> campus incident register</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-top"><span>Successfully resolved</span><span class="kpi-icon-box">✓</span></div>
+      <div class="kpi-top"><span>Successfully resolved</span><span class="kpi-icon-box">&#10003;</span></div>
       <div class="kpi-val">${resolved.length}</div>
       <div class="kpi-foot"><span class="green">${rate}%</span> resolution rate</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-top"><span>Average response time</span><span class="kpi-icon-box">◷</span></div>
+      <div class="kpi-top"><span>Average response time</span><span class="kpi-icon-box">&#9201;</span></div>
       <div class="kpi-val">${avgTime} <small>min</small></div>
-      <div class="kpi-foot"><span class="green">↓ Active</span> response tracking</div>
+      <div class="kpi-foot"><span class="green">&#10003; Active</span> response tracking</div>
     </div>
     <div class="kpi-card">
-      <div class="kpi-top"><span>Open incidents</span><span class="kpi-icon-box">⚑</span></div>
+      <div class="kpi-top"><span>Open incidents</span><span class="kpi-icon-box">&#128276;</span></div>
       <div class="kpi-val">${String(open.length).padStart(2, "0")}</div>
       <div class="kpi-foot"><span class="amber">${followUp} require follow-up</span></div>
     </div>
@@ -477,29 +525,37 @@ function renderDashboard() {
   renderDashboardCharts();
 
   document.getElementById("recent-resolved-body").innerHTML = resolved.length
-    ? resolved.slice(0, 5).map((r) => `
-        <tr>
-          <td><strong>${r.case_code}</strong></td>
-          <td>${r.title}</td>
-          <td>${r.campus_locations?.name || "—"}</td>
-          <td>${formatDate(r.closed_at || r.reported_at)}</td>
-          <td>${statusBadge(r.status)}</td>
-        </tr>`).join("")
+    ? resolved
+        .slice(0, 5)
+        .map(
+          (r) => `
+          <tr>
+            <td><strong>${r.case_code}</strong></td>
+            <td>${r.title}</td>
+            <td>${r.campus_locations?.name || "-"}</td>
+            <td>${formatDate(r.closed_at || r.reported_at)}</td>
+            <td>${statusBadge(r.status)}</td>
+          </tr>`
+        )
+        .join("")
     : `<tr><td colspan="5" style="color:var(--muted)">No resolved incidents yet. Mark a case Resolved to see it here.</td></tr>`;
 
   document.getElementById("response-activity-list").innerHTML = allAuditLogs.length
-    ? allAuditLogs.slice(0, 4).map((l) => {
-        const icon = l.action.includes("resolved") ? "✓" : l.action.includes("message") ? "✉" : "⚑";
-        return `
-          <div class="activity-item">
-            <div class="act-icon">${icon}</div>
-            <div>
-              <div class="act-title">${l.action}</div>
-              <div class="act-desc">${l.details || l.target_ref}</div>
-              <div class="act-time">${formatDate(l.created_at)}</div>
-            </div>
-          </div>`;
-      }).join("")
+    ? allAuditLogs
+        .slice(0, 4)
+        .map((l) => {
+          const icon = l.action.includes("resolved") ? "&#10003;" : l.action.includes("message") ? "&#9993;" : "&#9888;";
+          return `
+            <div class="activity-item">
+              <div class="act-icon">${icon}</div>
+              <div>
+                <div class="act-title">${l.action}</div>
+                <div class="act-desc">${l.details || l.target_ref}</div>
+                <div class="act-time">${formatDate(l.created_at)}</div>
+              </div>
+            </div>`;
+        })
+        .join("")
     : `<p class="panel-sub">No recent activity logged yet.</p>`;
 }
 
@@ -546,12 +602,14 @@ function renderDashboardCharts() {
 
   let acc = 0;
   const stops = total
-    ? counts.map((c) => {
-        const pct = (c.count / total) * 100;
-        const seg = `${c.color} ${acc}% ${acc + pct}%`;
-        acc += pct;
-        return seg;
-      }).join(", ")
+    ? counts
+        .map((c) => {
+          const pct = (c.count / total) * 100;
+          const seg = `${c.color} ${acc}% ${acc + pct}%`;
+          acc += pct;
+          return seg;
+        })
+        .join(",")
     : "#c84b4b 0% 34%, #dfa3a0 34% 59%, #e5b85c 59% 78%, #5e9c88 78% 91%, #e5e2dc 91% 100%";
 
   document.getElementById("donut-chart-wrap").innerHTML = `
@@ -593,45 +651,54 @@ function renderIncidentsTable() {
   });
 
   document.getElementById("incidents-register-body").innerHTML = filtered.length
-    ? filtered.map((r) => `
-        <tr>
-          <td><strong>${r.case_code}</strong></td>
-          <td>
-            <strong>${r.reporter_name || "Campus User"}</strong>
-            <div><span class="sid-tag">ID: ${r.reporter_student_id || "N/A"}</span></div>
-          </td>
-          <td>
-            <strong>${r.title}</strong>
-            ${r.description ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px">${r.description}</div>` : ""}
-          </td>
-          <td>${r.campus_locations?.name || "—"}</td>
-          <td>${formatDate(r.reported_at)}</td>
-          <td>${statusBadge(r.status)}</td>
-          <td>
-            <select class="select-sm" onchange="updateIncidentStatus(${r.id}, this.value)">
-              <option value="Under review" ${r.status === "Under review" ? "selected" : ""}>Under review</option>
-              <option value="Pending" ${r.status === "Pending" ? "selected" : ""}>Open</option>
-              <option value="Verified" ${r.status === "Verified" ? "selected" : ""}>Verified</option>
-              <option value="Closed" ${r.status === "Closed" ? "selected" : ""}>Resolved</option>
-            </select>
-          </td>
-        </tr>`).join("")
+    ? filtered
+        .map(
+          (r) => `
+          <tr>
+            <td><strong>${r.case_code}</strong></td>
+            <td>
+              <strong>${r.reporter_name || "Campus User"}</strong>
+              <div><span class="sid-tag">ID: ${r.reporter_student_id || "N/A"}</span></div>
+            </td>
+            <td>
+              <strong>${r.title}</strong>
+              ${r.description ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px">${r.description}</div>` : ""}
+            </td>
+            <td>${r.campus_locations?.name || "-"}</td>
+            <td>${formatDate(r.reported_at)}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td>
+              <select class="select-sm" onchange="updateIncidentStatus(${r.id}, this.value)">
+                <option value="Under review" ${r.status === "Under review" ? "selected" : ""}>Under review</option>
+                <option value="Pending" ${r.status === "Pending" ? "selected" : ""}>Open</option>
+                <option value="Verified" ${r.status === "Verified" ? "selected" : ""}>Verified</option>
+                <option value="Referred to OSWE" ${r.status === "Referred to OSWE" || r.status === "Under OSWE review" ? "selected" : ""}>Refer to OSWE</option>
+                <option value="Closed" ${r.status === "Closed" || r.status === "OSWE resolved" ? "selected" : ""}>Resolved</option>
+              </select>
+            </td>
+          </tr>`
+        )
+        .join("")
     : `<tr><td colspan="7" style="color:var(--muted)">No matching incident records found.</td></tr>`;
 }
 
 async function updateIncidentStatus(id, status) {
-  await api(`/api/incidents/${id}/status`, {
-    method: "PATCH",
-    body: JSON.stringify({ status }),
-  });
-  showToast("Incident status updated");
+  try {
+    await api(`/api/incidents/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    showToast(status === "Referred to OSWE" ? "Incident forwarded to OSWE Conduct Portal" : "Incident status updated");
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
   await refreshAllData();
 }
 
 function renderReportsView() {
   const total = allIncidents.length;
-  const resolved = allIncidents.filter((i) => i.status === "Closed");
-  const inProgress = allIncidents.filter((i) => i.status === "Under review" || i.status === "Verified");
+  const resolved = allIncidents.filter((i) => i.status === "Closed" || i.status === "OSWE resolved");
+  const inProgress = allIncidents.filter((i) => ["Under review", "Verified", "Referred to OSWE", "Under OSWE review"].includes(i.status));
   const pending = allIncidents.filter((i) => i.status === "Pending");
   const rate = total ? ((resolved.length / total) * 100).toFixed(1) : "0.0";
 
@@ -654,7 +721,7 @@ function renderReportsView() {
     </div>
     <div class="kpi-card">
       <div class="kpi-top"><span>Cases resolved</span></div>
-      <div class="kpi-val">${resolved.length}<span class="kpi-inline-pct">${rate}%</span></div>
+      <div class="kpi-val">${resolved.length} <span class="kpi-inline-pct">${rate}%</span></div>
       <div class="kpi-foot">Incidents recorded as closed after response and follow-up.</div>
     </div>
     <div class="kpi-card">
@@ -665,7 +732,7 @@ function renderReportsView() {
     <div class="kpi-card">
       <div class="kpi-top"><span>Still in progress</span></div>
       <div class="kpi-val">${inProgress.length}</div>
-      <div class="kpi-foot">Cases requiring further action or confirmation.</div>
+      <div class="kpi-foot">Cases requiring further action or OSWE review.</div>
     </div>
     <div class="kpi-card">
       <div class="kpi-top"><span>Pending verification</span></div>
@@ -682,7 +749,7 @@ function renderReportsView() {
   const share = (n) => (total ? `${((n / total) * 100).toFixed(1)}%` : "0%");
   document.getElementById("resolution-summary-body").innerHTML = `
     <tr><td><strong>Resolved &amp; Closed</strong></td><td>${resolved.length}</td><td>${share(resolved.length)}</td><td>Completed</td></tr>
-    <tr><td><strong>Under Review / Verified</strong></td><td>${inProgress.length}</td><td>${share(inProgress.length)}</td><td>Active monitoring</td></tr>
+    <tr><td><strong>Under Review / Referred to OSWE</strong></td><td>${inProgress.length}</td><td>${share(inProgress.length)}</td><td>Active monitoring</td></tr>
     <tr><td><strong>Open / Pending</strong></td><td>${pending.length}</td><td>${share(pending.length)}</td><td>Awaiting responder action</td></tr>
   `;
 }
@@ -733,7 +800,6 @@ async function handleSendMessage(e) {
 
   const contact = EXTERNAL_CONTACTS[activeContactIdx];
   const incId = document.getElementById("msg-incident-select").value;
-
   await api("/api/referrals", {
     method: "POST",
     body: JSON.stringify({
@@ -758,56 +824,65 @@ function renderMapView() {
     { top: "54%", left: "24%" },
     { top: "48%", left: "75%" },
   ];
-
-  const pinsHtml = allLocations.slice(0, 6).map((loc, idx) => {
-    const locInc = allIncidents.filter((i) => i.location_id === loc.id);
-    const hasOpen = locInc.some((i) => i.status !== "Closed");
-    const color = hasOpen ? (locInc.some((i) => i.category === "Facilities") ? "#d99b26" : "#c84b4b") : "#227948";
-    const pos = coords[idx % coords.length];
-    return `<div class="map-pin" style="top:${pos.top};left:${pos.left};background:${color}" title="${loc.name}: ${locInc.length} reports"></div>`;
-  }).join("");
+  const pinsHtml = allLocations
+    .slice(0, 6)
+    .map((loc, idx) => {
+      const locInc = allIncidents.filter((i) => i.location_id === loc.id);
+      const hasOpen = locInc.some((i) => i.status !== "Closed");
+      const color = hasOpen ? (locInc.some((i) => i.category === "Facilities") ? "#d99b26" : "#c84b4b") : "#227948";
+      const pos = coords[idx % coords.length];
+      return `<div class="map-pin" style="top:${pos.top};left:${pos.left};background:${color}" title="${loc.name}: ${locInc.length} reports"></div>`;
+    })
+    .join("");
 
   document.getElementById("campus-map-pins").innerHTML = `<div class="campus-road-loop"></div>${pinsHtml}`;
 
-  document.getElementById("location-summary-list").innerHTML = allLocations.map((loc) => {
-    const locInc = allIncidents.filter((i) => i.location_id === loc.id);
-    const resCount = locInc.filter((i) => i.status === "Closed").length;
-    return `
-      <div class="loc-row">
-        <div class="loc-pin-badge">📍</div>
-        <div>
-          <strong style="font-size:0.9rem;color:var(--navy)">${loc.name}</strong>
-          <div class="panel-sub">${locInc.length} reports &bull; ${resCount} resolved</div>
-        </div>
-      </div>`;
-  }).join("");
+  document.getElementById("location-summary-list").innerHTML = allLocations
+    .map((loc) => {
+      const locInc = allIncidents.filter((i) => i.location_id === loc.id);
+      const resCount = locInc.filter((i) => i.status === "Closed").length;
+      return `
+        <div class="loc-row">
+          <div class="loc-pin-badge">&#128205;</div>
+          <div>
+            <strong style="font-size:0.9rem;color:var(--navy)">${loc.name}</strong>
+            <div class="panel-sub">${locInc.length} reports &bull; ${resCount} resolved</div>
+          </div>
+        </div>`;
+    })
+    .join("");
 }
 
 function openIncidentModal() {
   document.getElementById("incident-modal").classList.remove("hidden");
 }
+
 function closeIncidentModal() {
   document.getElementById("incident-modal").classList.add("hidden");
 }
 
 async function handleCreateIncident(e) {
   e.preventDefault();
-  await api("/api/incidents", {
-    method: "POST",
-    body: JSON.stringify({
-      title: document.getElementById("modal-inc-title").value,
-      reporter_name: document.getElementById("modal-inc-rep-name").value,
-      reporter_student_id: document.getElementById("modal-inc-rep-sid").value,
-      category: document.getElementById("modal-inc-category").value,
-      location_id: document.getElementById("modal-inc-location").value,
-      status: document.getElementById("modal-inc-status").value,
-      description: document.getElementById("modal-inc-desc").value,
-    }),
-  });
-  e.target.reset();
-  closeIncidentModal();
-  showToast("New incident logged");
-  await refreshAllData();
+  try {
+    await api("/api/incidents", {
+      method: "POST",
+      body: JSON.stringify({
+        title: document.getElementById("modal-inc-title").value,
+        reporter_name: document.getElementById("modal-inc-rep-name").value,
+        reporter_student_id: document.getElementById("modal-inc-rep-sid").value,
+        category: document.getElementById("modal-inc-category").value,
+        location_id: document.getElementById("modal-inc-location").value,
+        status: document.getElementById("modal-inc-status").value,
+        description: document.getElementById("modal-inc-desc").value,
+      }),
+    });
+    e.target.reset();
+    closeIncidentModal();
+    showToast("New incident logged");
+    await refreshAllData();
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
 }
 
 function handleSaveSettings(e) {
@@ -815,10 +890,95 @@ function handleSaveSettings(e) {
   showToast("Workspace preferences saved");
 }
 
-// ==================== BOOTSTRAP ====================
+/* ==================== OSWE PORTAL & REFERRED QUEUE FUNCTIONS ==================== */
+function openOswePortal() {
+  document.getElementById("auth-screen").classList.add("hidden");
+  document.getElementById("oswe-shell").classList.remove("hidden");
+  document.getElementById("oswe-user-badge").classList.add("hidden");
+  document.getElementById("oswe-top-signin-btn").classList.remove("hidden");
+  document.getElementById("oswe-top-logout-btn").classList.add("hidden");
+  document.getElementById("oswe-referred-section").classList.add("hidden");
+}
+
+function goToOsweSignIn() {
+  document.getElementById("oswe-shell").classList.add("hidden");
+  document.getElementById("auth-screen").classList.remove("hidden");
+  setLoginRole("oswe");
+  switchAuthTab("login");
+}
+
+function toggleHandbookDrawer() {
+  document.getElementById("oswe-handbook-box").classList.toggle("hidden");
+}
+
+async function loadOsweWorkspace() {
+  allIncidents = await api("/api/incidents");
+  document.getElementById("oswe-referred-count").textContent = allIncidents.length;
+  renderOsweTable();
+}
+
+function renderOsweTable() {
+  const q = (document.getElementById("oswe-search").value || "").toLowerCase();
+  const st = document.getElementById("oswe-status-filter").value;
+
+  const filtered = allIncidents.filter((r) => {
+    const matchText =
+      r.case_code.toLowerCase().includes(q) ||
+      r.title.toLowerCase().includes(q) ||
+      (r.reporter_name || "").toLowerCase().includes(q) ||
+      (r.reporter_student_id || "").toLowerCase().includes(q) ||
+      (r.campus_locations?.name || "").toLowerCase().includes(q);
+    const matchStatus = st === "ALL" || r.status === st;
+    return matchText && matchStatus;
+  });
+
+  document.getElementById("oswe-register-body").innerHTML = filtered.length
+    ? filtered
+        .map(
+          (r) => `
+          <tr>
+            <td><strong>${r.case_code}</strong></td>
+            <td>
+              <strong>${r.reporter_name || "Unidentified Student"}</strong>
+              <div><span class="sid-tag">ID: ${r.reporter_student_id || "N/A"}</span></div>
+            </td>
+            <td>
+              <strong>${r.title}</strong>
+              ${r.description ? `<div style="font-size:0.76rem;color:var(--muted);margin-top:2px">${r.description}</div>` : ""}
+            </td>
+            <td>${r.campus_locations?.name || "-"}</td>
+            <td>${formatDate(r.reported_at)}</td>
+            <td>${statusBadge(r.status)}</td>
+            <td>
+              <select class="select-sm" onchange="updateOsweReviewStatus(${r.id}, this.value)">
+                <option value="Referred to OSWE" ${r.status === "Referred to OSWE" ? "selected" : ""}>Newly referred</option>
+                <option value="Under OSWE review" ${r.status === "Under OSWE review" ? "selected" : ""}>Under OSWE review</option>
+                <option value="OSWE resolved" ${r.status === "OSWE resolved" ? "selected" : ""}>Review completed</option>
+              </select>
+            </td>
+          </tr>`
+        )
+        .join("")
+    : `<tr><td colspan="7" style="color:var(--muted)">No OCSS-referred conduct reports in the queue yet.</td></tr>`;
+}
+
+async function updateOsweReviewStatus(id, status) {
+  try {
+    await api(`/api/incidents/${id}/status`, {
+      method: "PATCH",
+      body: JSON.stringify({ status }),
+    });
+    showToast("OSWE review status updated");
+  } catch (err) {
+    showToast("Error: " + err.message);
+  }
+  await loadOsweWorkspace();
+}
+
+/* ==================== BOOTSTRAP ==================== */
 (async () => {
   try {
     const { user } = await api("/api/auth/me");
     if (user) await initApp(user);
-  } catch (_) {}
+  } catch {}
 })();

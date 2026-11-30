@@ -7,7 +7,6 @@
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-
   <!-- ==================== 1. UNIFIED RESPONSIVE AUTH PORTAL ==================== -->
   <div id="auth-screen" class="auth-split">
     <div class="auth-left">
@@ -33,12 +32,12 @@
 
         <div class="hero-feature-grid">
           <div class="hero-feat-card">
-            <span class="feat-icon">⚡</span>
+            <span class="feat-icon">&#9889;</span>
             <strong>Rapid Dispatch</strong>
             <span>Direct alert to OCSS desk</span>
           </div>
           <div class="hero-feat-card">
-            <span class="feat-icon">📍</span>
+            <span class="feat-icon">&#128205;</span>
             <strong>Smart Location</strong>
             <span>Building, room &amp; GPS pin</span>
           </div>
@@ -46,9 +45,10 @@
       </div>
 
       <div class="auth-rings" aria-hidden="true"></div>
+
       <div class="auth-footer-note">
         <span>Caraga State University</span>
-        <span>OCSS Safety Network</span>
+        <span>OCSS &amp; OSWE Safety Network</span>
       </div>
     </div>
 
@@ -66,6 +66,7 @@
           <div class="role-pill-row">
             <button type="button" id="role-btn-student" class="role-chip active" onclick="setLoginRole('student')">Student</button>
             <button type="button" id="role-btn-ocss" class="role-chip" onclick="setLoginRole('ocss')">OCSS Personnel</button>
+            <button type="button" id="role-btn-oswe" class="role-chip" onclick="setLoginRole('oswe')">OSWE</button>
           </div>
 
           <div class="segmented-tabs">
@@ -79,17 +80,17 @@
               <label>Student ID number</label>
               <input type="text" id="login-student-id" required placeholder="e.g., 2023-01482" autocomplete="username" />
             </div>
-
             <div class="form-group hidden" id="login-email-group">
               <label>Personnel email address</label>
               <input type="email" id="login-email" placeholder="admin@ceas-ocss.demo" autocomplete="username" />
             </div>
-
             <div class="form-group">
               <label>Password</label>
-              <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+              <div class="password-field-wrap">
+                <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+                <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password">&#128065;</button>
+              </div>
             </div>
-
             <button type="submit" class="btn-coral btn-full btn-lg">Log in</button>
 
             <div class="demo-credentials" id="auth-helper-box" onclick="fillDemoCredentials()">
@@ -105,26 +106,31 @@
               <label>Full name</label>
               <input type="text" id="reg-name" required placeholder="Juan Dela Cruz" />
             </div>
-
             <div class="form-group" id="reg-sid-group">
               <label>Student ID number</label>
               <input type="text" id="reg-student-id" required placeholder="e.g., 2024-00841" />
             </div>
-
             <div class="form-group hidden" id="reg-email-group">
               <label>Personnel email address</label>
               <input type="email" id="reg-email" placeholder="officer@carsu.edu.ph" />
             </div>
-
             <div class="form-group">
               <label>Create password (min 6 characters)</label>
-              <input type="password" id="reg-password" required minlength="6" placeholder="Choose your password" autocomplete="new-password" />
+              <div class="password-field-wrap">
+                <input type="password" id="reg-password" required minlength="6" placeholder="Choose your password" autocomplete="new-password" />
+                <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Show password">&#128065;</button>
+              </div>
             </div>
-
             <button type="submit" class="btn-coral btn-full btn-lg">Create account</button>
           </form>
 
           <p id="auth-error" class="error-text hidden"></p>
+
+          <div style="text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
+            <button type="button" class="stu-link-btn" style="margin-top:0;" onclick="openOswePortal()">
+              Preview OSWE Conduct Intake Portal &rarr;
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -167,22 +173,22 @@
           <!-- 2x2 Category Tiles -->
           <div class="cat-grid-2x2" id="stu-category-grid">
             <button type="button" class="cat-tile active" data-cat="Medical" onclick="selectStuCategory(this)">
-              <span class="cat-emoji">🩺</span>
+              <span class="cat-emoji">&#129657;</span>
               <strong>Medical</strong>
               <span>Injury or health</span>
             </button>
             <button type="button" class="cat-tile" data-cat="Safety / security" onclick="selectStuCategory(this)">
-              <span class="cat-emoji">🛡️</span>
+              <span class="cat-emoji">&#128737;</span>
               <strong>Security</strong>
               <span>Safety threat</span>
             </button>
             <button type="button" class="cat-tile" data-cat="Facilities" onclick="selectStuCategory(this)">
-              <span class="cat-emoji">🔧</span>
+              <span class="cat-emoji">&#128295;</span>
               <strong>Facilities</strong>
               <span>Hazard or damage</span>
             </button>
             <button type="button" class="cat-tile" data-cat="Fire / hazard" onclick="selectStuCategory(this)">
-              <span class="cat-emoji">🔥</span>
+              <span class="cat-emoji">&#128293;</span>
               <strong>Fire / Hazard</strong>
               <span>Smoke or spill</span>
             </button>
@@ -205,7 +211,6 @@
                 <label>Building Tag</label>
                 <select id="stu-building-select" required onchange="updateRoomOptions()"></select>
               </div>
-
               <div class="form-group">
                 <label>Room Identifier</label>
                 <select id="stu-room-select">
@@ -242,13 +247,13 @@
           </form>
 
           <button type="button" class="stu-link-btn mobile-only-btn" onclick="scrollToStudentHistory()">
-            View my submitted reports →
+            View my submitted reports
           </button>
         </div>
 
         <!-- Confirmation Card -->
         <div id="stu-confirm-card" class="stu-card stu-confirm-box hidden">
-          <div class="confirm-check-circle">✓</div>
+          <div class="confirm-check-circle">&#10003;</div>
           <div class="eyebrow-coral">REPORT LOGGED</div>
           <h2>Help is being coordinated</h2>
           <p class="confirm-desc" id="confirm-summary-text">
@@ -277,7 +282,6 @@
           <h2>Submitted reports</h2>
           <p class="stu-sub">Recent reports sent from your device.</p>
         </div>
-
         <div id="stu-history-list" class="stu-history-list"></div>
       </section>
     </main>
@@ -304,26 +308,26 @@
       <div class="sidebar-section">
         <div class="nav-label">WORKSPACE</div>
         <button class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
-          <span class="nav-icon">▦</span> Dashboard
+          <span class="nav-icon">&#9638;</span> Dashboard
         </button>
         <button class="nav-item" data-view="incidents" onclick="navigate('incidents')">
-          <span class="nav-icon">⚑</span> Incidents
+          <span class="nav-icon">&#9888;</span> Incidents
         </button>
         <button class="nav-item" data-view="reports" onclick="navigate('reports')">
-          <span class="nav-icon">▤</span> Data reports
+          <span class="nav-icon">&#128202;</span> Data reports
         </button>
         <button class="nav-item" data-view="messages" onclick="navigate('messages')">
-          <span class="nav-icon">✉</span> External messages
+          <span class="nav-icon">&#9993;</span> External messages
         </button>
         <button class="nav-item" data-view="map" onclick="navigate('map')">
-          <span class="nav-icon">⌖</span> Incident map
+          <span class="nav-icon">&#128205;</span> Incident map
         </button>
       </div>
 
       <div class="sidebar-section">
         <div class="nav-label">ADMINISTRATION</div>
         <button class="nav-item" data-view="settings" onclick="navigate('settings')">
-          <span class="nav-icon">⚙</span> Settings
+          <span class="nav-icon">&#9881;</span> Settings
         </button>
       </div>
 
@@ -349,7 +353,7 @@
         </div>
         <div class="header-right">
           <span class="status-pill"><span class="dot-green"></span> System operational</span>
-          <button class="icon-bell" title="Recent activity" onclick="navigate('dashboard')">🔔</button>
+          <button class="icon-bell" title="Recent activity" onclick="navigate('dashboard')">&#128276;</button>
           <div class="profile-chip">
             <span class="avatar-circle sm" id="header-avatar">SA</span>
             <span id="header-user-name">Safety Administrator</span>
@@ -449,7 +453,7 @@
             <div>
               <div class="eyebrow-coral">INCIDENT MANAGEMENT</div>
               <h1>Incident records</h1>
-              <p class="page-sub">Review reported events, monitor progress, and document resolutions.</p>
+              <p class="page-sub">Review reported events, monitor progress, and forward student conduct referrals to OSWE.</p>
             </div>
             <div class="head-actions">
               <button class="btn-coral" onclick="openIncidentModal()">+ New incident</button>
@@ -457,7 +461,7 @@
           </div>
 
           <div class="info-banner">
-            Live workspace &bull; Student reports include verified Student Name and Student ID for full accountability.
+            Live workspace &bull; Select <strong>Refer to OSWE</strong> under <strong>UPDATE</strong> only for incidents with potential Student Handbook violations.
           </div>
 
           <div class="panel">
@@ -468,6 +472,7 @@
                 <option value="Under review">Under review</option>
                 <option value="Pending">Open / Pending</option>
                 <option value="Verified">Verified</option>
+                <option value="Referred to OSWE">Referred to OSWE</option>
                 <option value="Closed">Resolved</option>
               </select>
             </div>
@@ -501,7 +506,7 @@
             </div>
             <div class="head-actions">
               <button class="btn-white" onclick="window.print()">Print report</button>
-              <a href="/api/reports/export" class="btn-coral">↓ Export report</a>
+              <a href="/api/reports/export" class="btn-coral">Export report</a>
             </div>
           </div>
 
@@ -649,6 +654,133 @@
     </div>
   </div>
 
+  <!-- ==================== 4. OSWE PORTAL & CONDUCT REVIEW DASHBOARD ==================== -->
+  <div id="oswe-shell" class="oswe-app hidden">
+    <header class="stu-topbar">
+      <div class="stu-topbar-inner">
+        <div class="brand-lockup">
+          <div class="logo-box sm">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2L14.6 9.4L22 12L14.6 14.6L12 22L9.4 14.6L2 12L9.4 9.4L12 2Z" fill="#183148"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name sm">OSWE &bull; Caraga State University</div>
+            <div class="brand-sub sm">OFFICE OF STUDENT WELFARE AND ENGAGEMENT</div>
+          </div>
+        </div>
+
+        <div class="stu-header-right">
+          <span class="stu-user-pill hidden" id="oswe-user-badge">OSWE Conduct Officer</span>
+          <button type="button" id="oswe-top-signin-btn" class="btn-topbar-logout" onclick="goToOsweSignIn()">Staff sign in</button>
+          <button type="button" id="oswe-top-logout-btn" class="btn-topbar-logout hidden" onclick="handleLogout()">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="oswe-container">
+      <!-- Authenticated OSWE Queue (Displays ONLY OCSS-referred reports) -->
+      <section id="oswe-referred-section" class="panel" style="margin-bottom:32px;">
+        <div class="panel-head">
+          <div>
+            <div class="eyebrow-coral">FORWARDED BY OCSS</div>
+            <h3>Referred student conduct reports (<span id="oswe-referred-count">0</span>)</h3>
+            <p class="panel-sub">Only incident reports explicitly forwarded by OCSS appear here. Routine medical or facility incidents without conduct violations are excluded.</p>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <button type="button" class="btn-white btn-xs" onclick="toggleHandbookDrawer()">Handbook categories</button>
+            <button type="button" class="btn-white btn-xs" onclick="loadOsweWorkspace()">Refresh queue</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" id="oswe-search" class="search-input" placeholder="Search case ID, student name, ID, or building..." oninput="renderOsweTable()" />
+          <select id="oswe-status-filter" class="filter-select" onchange="renderOsweTable()">
+            <option value="ALL">All referred cases</option>
+            <option value="Referred to OSWE">Newly referred</option>
+            <option value="Under OSWE review">Under OSWE review</option>
+            <option value="OSWE resolved">Review completed</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>CASE ID</th>
+                <th>STUDENT IDENTIFIED</th>
+                <th>REFERRED INCIDENT DETAILS</th>
+                <th>LOCATION</th>
+                <th>REPORTED</th>
+                <th>STATUS</th>
+                <th>OSWE REVIEW</th>
+              </tr>
+            </thead>
+            <tbody id="oswe-register-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Collapsible CSU Handbook Categories Drawer -->
+      <section id="oswe-handbook-box" class="panel hidden" style="margin-bottom:28px;">
+        <div class="panel-head">
+          <div>
+            <h3>CSU Student Handbook Categories</h3>
+            <p class="panel-sub">Standardized classifications for OCSS-referred conduct reports</p>
+          </div>
+          <button type="button" class="btn-white btn-xs" onclick="toggleHandbookDrawer()">Close</button>
+        </div>
+        <div class="oswe-3col" style="margin-top:10px;">
+          <div class="oswe-feat-card">
+            <strong>Category A &bull; Campus Safety &amp; Order</strong>
+            <p>Unauthorized entry, perimeter breaches, disturbance of academic activities, or non-compliance with security protocols.</p>
+          </div>
+          <div class="oswe-feat-card">
+            <strong>Category B &bull; Facility &amp; Property Conduct</strong>
+            <p>Vandalism, tampering with safety equipment, or unauthorized use of university laboratories and buildings.</p>
+          </div>
+          <div class="oswe-feat-card">
+            <strong>Category C &bull; Student Welfare &amp; Grievances</strong>
+            <p>Interpersonal disputes, harassment referrals, and welfare interventions requiring OSWE counseling or mediation.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Handoff Cards & Privacy Notice -->
+      <section class="oswe-handoff-section">
+        <h2>A clear handoff from Security to OSWE.</h2>
+        <p class="oswe-handoff-sub">This portal is designed for receiving reports&mdash;not for public incident reporting or automatic disciplinary decisions.</p>
+
+        <div class="oswe-3col">
+          <div class="oswe-feat-card">
+            <div class="oswe-card-icon blue">&#128229;</div>
+            <h3>Centralized report intake</h3>
+            <p>Receive submitted incident files and details from authorized security personnel.</p>
+          </div>
+          <div class="oswe-feat-card">
+            <div class="oswe-card-icon cyan">&#128179;</div>
+            <h3>Student identification</h3>
+            <p>Record and verify the student ID supplied in the security report.</p>
+          </div>
+          <div class="oswe-feat-card">
+            <div class="oswe-card-icon purple">&#128269;</div>
+            <h3>Review and follow-up</h3>
+            <p>Track receipt, review status, missing information, and OSWE follow-up.</p>
+          </div>
+        </div>
+
+        <div class="oswe-privacy-banner">
+          <strong>Privacy and due process:</strong> Reports are allegations or referrals, not findings of responsibility. Access should be limited to authorized personnel, and records should be handled under CSU policies and applicable privacy requirements.
+        </div>
+      </section>
+
+      <footer class="oswe-footer">
+        <div>OSWE &bull; Caraga State University &bull; Student welfare and conduct report intake</div>
+        <div>Prototype interface &mdash; sample data only; no real student records or files are stored.</div>
+      </footer>
+    </main>
+  </div>
+
   <!-- LOG INCIDENT MODAL (OCSS) -->
   <div id="incident-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeIncidentModal()">
     <div class="modal-card">
@@ -657,7 +789,7 @@
           <h3>Log new incident</h3>
           <p class="panel-sub">Record a campus emergency or safety report</p>
         </div>
-        <button type="button" class="btn-white btn-xs" onclick="closeIncidentModal()">✕</button>
+        <button type="button" class="btn-white btn-xs" onclick="closeIncidentModal()">X</button>
       </div>
       <form onsubmit="handleCreateIncident(event)" class="mt-12">
         <div class="form-group">
@@ -695,6 +827,7 @@
           <select id="modal-inc-status">
             <option value="Pending">Open</option>
             <option value="Under review">Under review</option>
+            <option value="Referred to OSWE">Refer to OSWE</option>
             <option value="Closed">Resolved</option>
           </select>
         </div>
