@@ -10,20 +10,11 @@
   <!-- ==================== 1. UNIFIED RESPONSIVE AUTH PORTAL ==================== -->
   <div id="auth-screen" class="auth-split">
     <div class="auth-left">
-      <div class="brand-lockup">
-        <div class="header-logo-pill auth-logo-card">
-          <img
-            src="/static/img/logo.png"
-            onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
-            alt="CEAS — CARSU Emergency Alert System"
-            class="header-logo-img lg"
-          />
-        </div>
-      </div>
+      <div class="auth-top-badge">CARAGA STATE UNIVERSITY &bull; SAFETY PORTAL</div>
 
       <div class="auth-hero">
         <div class="eyebrow-coral-light" id="auth-eyebrow">CAMPUS SAFETY COMPANION</div>
-        <h1>Campus response starts here.</h1>
+        <h1 id="auth-hero-title">Campus response starts here.</h1>
         <p id="auth-hero-desc">Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live area and GPS tagging.</p>
 
         <div class="hero-feature-grid">
@@ -50,6 +41,16 @@
 
     <div class="auth-right">
       <div class="auth-form-stack">
+        <!-- CEAS Logo moved here and adjusted above the login card -->
+        <div class="auth-right-logo-wrap">
+          <img
+            src="/static/img/logo.png"
+            onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
+            alt="CEAS — CARSU Emergency Alert System"
+            class="auth-right-logo-img"
+          />
+        </div>
+
         <div id="signout-banner" class="signout-banner hidden">
           You have signed out successfully.
         </div>
@@ -65,9 +66,9 @@
             <button type="button" id="role-btn-oswe" class="role-chip" onclick="setLoginRole('oswe')">OSWE</button>
           </div>
 
-          <div class="segmented-tabs">
-            <button type="button" id="tab-login" class="seg-btn active" onclick="switchAuthTab('login')">Sign in / Log in</button>
-            <button type="button" id="tab-register" class="seg-btn" onclick="switchAuthTab('register')">Create account</button>
+          <div class="underline-tabs">
+            <button type="button" id="tab-login" class="ul-tab-btn active" onclick="switchAuthTab('login')">Sign in / Log in</button>
+            <button type="button" id="tab-register" class="ul-tab-btn" onclick="switchAuthTab('register')">Create account</button>
           </div>
 
           <!-- Login Form -->
@@ -78,22 +79,19 @@
             </div>
             <div class="form-group hidden" id="login-email-group">
               <label>Personnel email address</label>
-              <input type="email" id="login-email" placeholder="admin@ceas-ocss.demo" autocomplete="username" />
+              <input type="email" id="login-email" placeholder="officer@carsu.edu.ph" autocomplete="username" />
             </div>
             <div class="form-group">
               <label>Password</label>
               <div class="password-field-wrap">
-                <input type="password" id="login-password" required placeholder="Enter your password" autocomplete="current-password" />
+                <input type="password" id="login-password" required placeholder="Password" autocomplete="current-password" />
                 <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password">&#128065;</button>
               </div>
+              <div class="forgot-pw-note">
+                Forgot password? <button type="button" class="inline-text-link" onclick="showToast('Contact OCSS Desk (Local 214) or CSU IT Admin to reset your password.')">Contact OCSS / IT Admin</button>
+              </div>
             </div>
-            <button type="submit" class="btn-coral btn-full btn-lg">Log in</button>
-
-            <div class="demo-credentials" id="auth-helper-box" onclick="fillDemoCredentials()">
-              <strong id="helper-title">Variable Student ID &amp; Password</strong>
-              <div id="helper-line-1">Use your registered Student ID and custom password, or click 'Create account' to register a new ID.</div>
-              <div id="helper-line-2" style="margin-top:4px;color:var(--muted)">Click here to auto-fill sample Student ID: 2023-01482</div>
-            </div>
+            <button type="submit" id="login-submit-btn" class="btn-coral btn-full btn-lg">Log in</button>
           </form>
 
           <!-- Register Form -->
@@ -117,17 +115,15 @@
                 <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Show password">&#128065;</button>
               </div>
             </div>
-            <button type="submit" class="btn-coral btn-full btn-lg">Create account</button>
+            <button type="submit" id="register-submit-btn" class="btn-coral btn-full btn-lg">Create account</button>
           </form>
 
           <p id="auth-error" class="error-text hidden"></p>
-
-          <div style="text-align:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--border);">
-            <button type="button" class="stu-link-btn" style="margin-top:0;" onclick="openOswePortal()">
-              Preview OSWE Conduct Intake Portal &rarr;
-            </button>
-          </div>
         </div>
+
+        <p class="auth-bottom-hint" id="auth-bottom-hint">
+          Need an account? Switch to <button type="button" class="inline-text-link" data-switch-tab="register" onclick="switchAuthTab('register')">Create account</button> above.
+        </p>
       </div>
     </div>
   </div>
@@ -281,26 +277,26 @@
     <aside class="sidebar">
       <div class="sidebar-section">
         <div class="nav-label">WORKSPACE</div>
-        <button class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
+        <button type="button" class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
           <span class="nav-icon">&#9638;</span> Dashboard
         </button>
-        <button class="nav-item" data-view="incidents" onclick="navigate('incidents')">
+        <button type="button" class="nav-item" data-view="incidents" onclick="navigate('incidents')">
           <span class="nav-icon">&#9888;</span> Incidents
         </button>
-        <button class="nav-item" data-view="reports" onclick="navigate('reports')">
+        <button type="button" class="nav-item" data-view="reports" onclick="navigate('reports')">
           <span class="nav-icon">&#128202;</span> Data reports
         </button>
-        <button class="nav-item" data-view="messages" onclick="navigate('messages')">
+        <button type="button" class="nav-item" data-view="messages" onclick="navigate('messages')">
           <span class="nav-icon">&#9993;</span> External messages
         </button>
-        <button class="nav-item" data-view="map" onclick="navigate('map')">
+        <button type="button" class="nav-item" data-view="map" onclick="navigate('map')">
           <span class="nav-icon">&#128205;</span> Incident map
         </button>
       </div>
 
       <div class="sidebar-section">
         <div class="nav-label">ADMINISTRATION</div>
-        <button class="nav-item" data-view="settings" onclick="navigate('settings')">
+        <button type="button" class="nav-item" data-view="settings" onclick="navigate('settings')">
           <span class="nav-icon">&#9881;</span> Settings
         </button>
       </div>
@@ -314,7 +310,7 @@
             <div class="sidebar-userrole">Campus operations</div>
           </div>
         </div>
-        <button class="btn-sidebar-logout" onclick="handleLogout()">Log out</button>
+        <button type="button" class="btn-sidebar-logout" onclick="handleLogout()">Log out</button>
       </div>
     </aside>
 
@@ -342,7 +338,7 @@
             <button type="button" class="btn-coral btn-sm-header" onclick="openIncidentModal()">+ Log incident</button>
           </div>
           <span class="status-pill"><span class="dot-green"></span> System operational</span>
-          <button class="icon-bell" title="Recent activity" onclick="navigate('dashboard')">&#128276;</button>
+          <button type="button" class="icon-bell" title="Recent activity" onclick="navigate('dashboard')">&#128276;</button>
           <div class="profile-chip">
             <span class="avatar-circle sm" id="header-avatar">SA</span>
             <span id="header-user-name">Safety Administrator</span>
@@ -369,7 +365,7 @@
                   <h3>Recently resolved incidents</h3>
                   <p class="panel-sub">Latest closed records and outcomes</p>
                 </div>
-                <button class="btn-white btn-xs" onclick="openFilteredIncidents('RESOLVED_ALL')">View all</button>
+                <button type="button" class="btn-white btn-xs" onclick="openFilteredIncidents('RESOLVED_ALL')">View all</button>
               </div>
               <div class="table-wrap panel-scroll-inner">
                 <table>
@@ -409,7 +405,7 @@
               <p class="page-sub">Review reported events, monitor progress, and forward student conduct referrals to OSWE.</p>
             </div>
             <div class="head-actions">
-              <button class="btn-coral" onclick="openIncidentModal()">+ New incident</button>
+              <button type="button" class="btn-coral" onclick="openIncidentModal()">+ New incident</button>
             </div>
           </div>
 
@@ -459,7 +455,7 @@
               <p class="page-sub">A summary of historical incidents, resolution outcomes, category distribution, and response performance.</p>
             </div>
             <div class="head-actions">
-              <button class="btn-white" onclick="window.print()">Print report</button>
+              <button type="button" class="btn-white" onclick="window.print()">Print report</button>
               <a href="/api/reports/export" class="btn-coral">Export report</a>
             </div>
           </div>
@@ -495,7 +491,7 @@
                   <h3>Incidents by category</h3>
                   <p class="panel-sub">Distribution of recorded cases (click a category to inspect)</p>
                 </div>
-                <button class="btn-white btn-xs" onclick="navigate('incidents')">All records</button>
+                <button type="button" class="btn-white btn-xs" onclick="navigate('incidents')">All records</button>
               </div>
               <div class="donut-layout" id="donut-chart-wrap"></div>
             </div>
@@ -533,7 +529,7 @@
               <p class="page-sub">Coordinate with authorized contacts and partner response offices outside the campus platform.</p>
             </div>
             <div class="head-actions">
-              <button class="btn-coral" onclick="document.getElementById('chat-input').focus()">+ Compose message</button>
+              <button type="button" class="btn-coral" onclick="document.getElementById('chat-input').focus()">+ Compose message</button>
             </div>
           </div>
 
@@ -665,7 +661,6 @@
     </header>
 
     <main class="oswe-container oswe-one-page-body">
-      <!-- TOP: Compact Title + 3 Interactive Handoff Cards -->
       <section class="oswe-handoff-section oswe-compact-top">
         <div class="oswe-top-heading-row">
           <div>
@@ -675,7 +670,6 @@
         </div>
 
         <div class="oswe-3col oswe-3col-compact">
-          <!-- Card 1: Centralized report intake -->
           <div id="oswe-card-intake" class="oswe-feat-card oswe-clickable oswe-active-card" onclick="selectOsweMode('ALL')" title="Click to display all reports forwarded from OCSS">
             <div class="oswe-card-top-row">
               <div class="oswe-card-icon blue">&#128229;</div>
@@ -686,7 +680,6 @@
             <span class="kpi-action-hint">Display all OCSS referrals &rarr;</span>
           </div>
 
-          <!-- Card 2: Cited offense classification -->
           <div id="oswe-card-offense" class="oswe-feat-card oswe-clickable" onclick="toggleHandbookDrawer(true)" title="Click to filter or highlight CSU Cited Offenses">
             <div class="oswe-card-top-row">
               <div class="oswe-card-icon cyan">&#9878;</div>
@@ -697,7 +690,6 @@
             <span class="kpi-action-hint">Browse CSU cited offenses &rarr;</span>
           </div>
 
-          <!-- Card 3: Review and follow-up -->
           <div id="oswe-card-followup" class="oswe-feat-card oswe-clickable" onclick="selectOsweMode('FOLLOWUP')" title="Click to filter cases needing OSWE deliberation or follow-up">
             <div class="oswe-card-top-row">
               <div class="oswe-card-icon purple">&#128269;</div>
@@ -710,9 +702,7 @@
         </div>
       </section>
 
-      <!-- BOTTOM TWO-COLUMN SPLIT WORKSPACE (NO-SCROLL FIT) -->
       <div class="oswe-split-workspace">
-        <!-- LEFT COLUMN (62%): Forwarded Conduct Reports Queue -->
         <section id="oswe-referred-section" class="panel oswe-queue-panel">
           <div class="panel-head">
             <div>
@@ -739,7 +729,6 @@
           <div id="oswe-activity-list" class="oswe-activity-feed panel-scroll-inner"></div>
         </section>
 
-        <!-- RIGHT COLUMN (38%): Permanent CSU Student Handbook Quick-Reference + Due-Process Notice -->
         <aside class="oswe-side-stack">
           <section id="oswe-handbook-box" class="panel oswe-handbook-sidepanel">
             <div class="panel-head">
@@ -905,6 +894,56 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
+
   <script src="/static/js/app.js"></script>
+  <script>
+    // Self-contained fallback ensuring role pills & tabs always respond to clicks
+    (function () {
+      function fallbackSetRole(role) {
+        if (typeof window.setLoginRole === "function") {
+          window.setLoginRole(role);
+          return;
+        }
+        ["student", "ocss", "oswe"].forEach(function (r) {
+          var btn = document.getElementById("role-btn-" + r);
+          if (btn) btn.classList.toggle("active", r === role);
+        });
+        var isStudent = role === "student";
+        var sidGroup = document.getElementById("login-sid-group");
+        var emailGroup = document.getElementById("login-email-group");
+        if (sidGroup) sidGroup.classList.toggle("hidden", !isStudent);
+        if (emailGroup) emailGroup.classList.toggle("hidden", isStudent);
+      }
+
+      function fallbackSwitchTab(tab) {
+        if (typeof window.switchAuthTab === "function") {
+          window.switchAuthTab(tab);
+          return;
+        }
+        var isLogin = tab === "login";
+        document.getElementById("tab-login").classList.toggle("active", isLogin);
+        document.getElementById("tab-register").classList.toggle("active", !isLogin);
+        document.getElementById("login-form").classList.toggle("hidden", !isLogin);
+        document.getElementById("register-form").classList.toggle("hidden", isLogin);
+      }
+
+      document.addEventListener("click", function (e) {
+        var roleBtn = e.target.closest(".role-chip");
+        if (roleBtn) {
+          fallbackSetRole(roleBtn.id.replace("role-btn-", ""));
+          return;
+        }
+        var tabBtn = e.target.closest(".ul-tab-btn");
+        if (tabBtn) {
+          fallbackSwitchTab(tabBtn.id === "tab-register" ? "register" : "login");
+          return;
+        }
+        var switchAttr = e.target.closest("[data-switch-tab]");
+        if (switchAttr) {
+          fallbackSwitchTab(switchAttr.getAttribute("data-switch-tab"));
+        }
+      });
+    })();
+  </script>
 </body>
 </html>

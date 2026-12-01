@@ -153,14 +153,12 @@ async function routeUserToPortal(user) {
 
 function goToDashboardHome() {
   if (!document.getElementById("app-shell").classList.contains("hidden")) {
-    // OCSS: return to main Dashboard overview & refresh data
     navigate("dashboard");
     refreshOcssData();
     return;
   }
 
   if (!document.getElementById("oswe-shell").classList.contains("hidden")) {
-    // OSWE: reset filters, close modal, and return to default referral intake view
     const searchEl = document.getElementById("oswe-search");
     const statusEl = document.getElementById("oswe-status-filter");
     if (searchEl) searchEl.value = "";
@@ -172,7 +170,6 @@ function goToDashboardHome() {
   }
 
   if (!document.getElementById("student-shell").classList.contains("hidden")) {
-    // Student/Faculty: return from confirmation card to main report form & reload history
     resetStudentReportForm();
     loadStudentHistory();
   }
@@ -196,7 +193,7 @@ async function loadCampusLocations() {
   }
 }
 
-/* ==================== 1. AUTH PORTAL (MATCHES app.py /api/auth/*) ==================== */
+/* ==================== 1. AUTH PORTAL ==================== */
 function setLoginRole(role) {
   currentLoginRole = role;
   ["student", "ocss", "oswe"].forEach((r) => {
@@ -215,26 +212,29 @@ function setLoginRole(role) {
   document.getElementById("reg-student-id").required = isStudent;
   document.getElementById("reg-email").required = !isStudent;
 
+  const eyebrow = document.getElementById("auth-eyebrow");
+  const heroTitle = document.getElementById("auth-hero-title");
+  const heroDesc = document.getElementById("auth-hero-desc");
   const subtitle = document.getElementById("auth-subtitle");
-  const helperTitle = document.getElementById("helper-title");
-  const helper1 = document.getElementById("helper-line-1");
-  const helper2 = document.getElementById("helper-line-2");
 
   if (role === "student") {
+    eyebrow.textContent = "CAMPUS SAFETY COMPANION";
+    heroTitle.textContent = "Campus response starts here.";
+    heroDesc.textContent =
+      "Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live area and GPS tagging.";
     subtitle.textContent = "Log in with your Student ID number and password.";
-    helperTitle.textContent = "Variable Student ID & Password";
-    helper1.textContent = "Use your registered Student ID and personal password, or click 'Create account' to register a new ID.";
-    helper2.textContent = "Click here to auto-fill sample Student ID: 2023-01482";
   } else if (role === "ocss") {
+    eyebrow.textContent = "OCSS COMMAND WORKSPACE";
+    heroTitle.textContent = "Coordinated campus dispatch.";
+    heroDesc.textContent =
+      "Sign in with your OCSS personnel email to monitor incoming safety alerts, coordinate external responders, and manage campus incident records.";
     subtitle.textContent = "Sign in with your OCSS personnel email and password.";
-    helperTitle.textContent = "OCSS Command Desk Credentials";
-    helper1.textContent = "Authorized campus safety & security officers only.";
-    helper2.textContent = "Click here to auto-fill demo OCSS login: admin@ceas-ocss.demo";
   } else {
-    subtitle.textContent = "Sign in with your OSWE conduct officer email and password.";
-    helperTitle.textContent = "OSWE Student Welfare & Conduct Access";
-    helper1.textContent = "Review OCSS referrals and determine cited CSU Student Handbook offenses.";
-    helper2.textContent = "Click here to auto-fill demo OSWE login: oswe@carsu.edu.ph";
+    eyebrow.textContent = "OSWE CONDUCT INTAKE";
+    heroTitle.textContent = "Fair conduct review & follow-up.";
+    heroDesc.textContent =
+      "Sign in with your OSWE officer credentials to review security referrals and evaluate cited Caraga State University Student Handbook offenses.";
+    subtitle.textContent = "Sign in with your OSWE officer email and password.";
   }
 
   hideAuthError();
@@ -248,21 +248,16 @@ function switchAuthTab(tab) {
   document.getElementById("register-form").classList.toggle("hidden", tab !== "register");
   document.getElementById("auth-heading").textContent =
     tab === "login" ? "Welcome back" : "Create your account";
-  hideAuthError();
-}
 
-function fillDemoCredentials() {
-  switchAuthTab("login");
-  if (currentLoginRole === "student") {
-    document.getElementById("login-student-id").value = "2023-01482";
-    document.getElementById("login-password").value = "demo1234";
-  } else if (currentLoginRole === "ocss") {
-    document.getElementById("login-email").value = "admin@ceas-ocss.demo";
-    document.getElementById("login-password").value = "demo1234";
-  } else {
-    document.getElementById("login-email").value = "oswe@carsu.edu.ph";
-    document.getElementById("login-password").value = "demo1234";
+  const hintEl = document.getElementById("auth-bottom-hint");
+  if (hintEl) {
+    hintEl.innerHTML =
+      tab === "login"
+        ? `Need an account? Switch to <button type="button" class="inline-text-link" data-switch-tab="register" onclick="switchAuthTab('register')">Create account</button> above.`
+        : `Already have an account? Switch to <button type="button" class="inline-text-link" data-switch-tab="login" onclick="switchAuthTab('login')">Sign in / Log in</button> above.`;
   }
+
+  hideAuthError();
 }
 
 function togglePasswordVisibility(inputId, btn) {
@@ -287,6 +282,12 @@ function hideAuthError() {
 async function handleLogin(e) {
   e.preventDefault();
   hideAuthError();
+
+  const submitBtn = document.getElementById("login-submit-btn");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Signing in...";
+  }
 
   const isStudent = currentLoginRole === "student";
   const payload = {
@@ -327,12 +328,23 @@ async function handleLogin(e) {
     await routeUserToPortal(currentUser);
   } catch (err) {
     showAuthError("Unable to reach server. Please check your connection.");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Log in";
+    }
   }
 }
 
 async function handleRegister(e) {
   e.preventDefault();
   hideAuthError();
+
+  const submitBtn = document.getElementById("register-submit-btn");
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Creating account...";
+  }
 
   const roleMap = {
     student: "student_faculty",
@@ -364,6 +376,11 @@ async function handleRegister(e) {
     await routeUserToPortal(currentUser);
   } catch (err) {
     showAuthError("Server error while creating account.");
+  } finally {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Create account";
+    }
   }
 }
 
@@ -376,12 +393,6 @@ async function handleLogout() {
   currentUser = null;
   showScreen("auth-screen");
   document.getElementById("signout-banner").classList.remove("hidden");
-}
-
-function openOswePortal() {
-  setLoginRole("oswe");
-  fillDemoCredentials();
-  document.getElementById("login-form").requestSubmit();
 }
 
 function goToOsweSignIn() {
@@ -1017,7 +1028,7 @@ function renderReportsCharts() {
   `;
 }
 
-/* ==================== EXTERNAL MESSAGES (SYNCED WITH /api/referrals) ==================== */
+/* ==================== EXTERNAL MESSAGES ==================== */
 async function renderMessagesView() {
   const listEl = document.getElementById("external-contacts-list");
   listEl.innerHTML = externalContacts

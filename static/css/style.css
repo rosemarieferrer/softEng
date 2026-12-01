@@ -38,8 +38,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-.hidden {
+.hidden,
+.modal-backdrop.hidden {
   display: none !important;
+  pointer-events: none !important;
 }
 
 .mt-8 { margin-top: 8px; }
@@ -89,11 +91,16 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  transition: background 0.16s ease, transform 0.12s ease;
+  transition: background 0.16s ease, opacity 0.15s ease;
 }
 
-.btn-coral:hover {
+.btn-coral:hover:not(:disabled) {
   background: var(--coral-hover);
+}
+
+.btn-coral:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
 .btn-white {
@@ -126,8 +133,8 @@ h1, h2, h3 {
 }
 
 .btn-lg {
-  padding: 13px 20px;
-  font-size: 0.95rem;
+  padding: 11px 20px;
+  font-size: 0.94rem;
 }
 
 .btn-full {
@@ -136,15 +143,15 @@ h1, h2, h3 {
 
 /* ==================== FORM CONTROLS ==================== */
 .form-group {
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 
 .form-group label {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--navy);
-  margin-bottom: 6px;
+  margin-bottom: 5px;
 }
 
 .opt-muted {
@@ -158,10 +165,10 @@ input[type="password"],
 select,
 textarea {
   width: 100%;
-  padding: 10px 13px;
+  padding: 9px 13px;
   border: 1px solid #d6d3cb;
   border-radius: 10px;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   font-family: inherit;
   color: var(--text);
   background: #ffffff;
@@ -202,11 +209,12 @@ textarea:focus {
   font-size: 1rem;
   color: var(--muted);
   padding: 4px;
+  z-index: 2;
 }
 
 .error-text {
   color: var(--coral);
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 600;
   margin-top: 10px;
 }
@@ -226,29 +234,20 @@ textarea:focus {
   align-items: center;
   justify-content: flex-start;
   flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
-.header-logo-img {
-  height: 68px;
-  max-height: 68px;
+.header-logo-img,
+.top-header-logo {
+  height: 74px;
+  max-height: 74px;
   width: auto;
   display: block;
   object-fit: contain;
-}
-
-.auth-logo-card {
-  background: #ffffff;
-  border-radius: 14px;
-  padding: 10px 16px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-}
-
-.header-logo-img.lg {
-  height: 84px;
-  max-height: 84px;
-  width: auto;
-  display: block;
-  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .portal-role-badge {
@@ -261,49 +260,69 @@ textarea:focus {
   text-transform: uppercase;
 }
 
-/* ==================== 1. AUTH PORTAL ==================== */
+/* ==================== 1. AUTH PORTAL (LOGO ON RIGHT & LEFT-ALIGNED HERO) ==================== */
 .auth-split {
   display: grid;
   grid-template-columns: 1.05fr 1fr;
   width: 100%;
-  min-height: 100vh;
+  height: 100vh;
+  overflow: hidden;
+  position: relative;
 }
 
 .auth-left {
   background: linear-gradient(155deg, var(--navy) 0%, var(--navy-dark) 100%);
   color: #ffffff;
-  padding: 36px 48px;
+  padding: 40px 56px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
   position: relative;
   overflow: hidden;
+  z-index: 1;
+}
+
+.auth-top-badge {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #94a3b8;
+  text-transform: uppercase;
+  position: relative;
+  z-index: 2;
 }
 
 .auth-hero {
-  max-width: 500px;
+  width: 100%;
+  max-width: 510px;
+  text-align: left;
   position: relative;
   z-index: 2;
 }
 
 .auth-hero h1 {
   color: #ffffff;
-  font-size: 2.5rem;
+  font-size: 2.55rem;
   line-height: 1.15;
   margin-bottom: 14px;
+  text-align: left;
 }
 
 .auth-hero p {
   color: #cbd5e1;
-  font-size: 0.98rem;
+  font-size: 0.96rem;
   line-height: 1.6;
   margin-bottom: 28px;
+  text-align: left;
 }
 
 .hero-feature-grid {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 14px;
+  width: 100%;
 }
 
 .hero-feat-card {
@@ -313,11 +332,13 @@ textarea:focus {
   padding: 16px;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
   gap: 4px;
 }
 
 .feat-icon {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   margin-bottom: 4px;
 }
 
@@ -339,10 +360,12 @@ textarea:focus {
   border: 1px solid rgba(255, 255, 255, 0.06);
   right: -140px;
   bottom: -140px;
-  pointer-events: none;
+  pointer-events: none !important;
+  z-index: 0;
 }
 
 .auth-footer-note {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   font-size: 0.8rem;
@@ -356,23 +379,52 @@ textarea:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 32px 24px;
+  padding: 16px 24px;
+  overflow-y: auto;
+  position: relative;
+  z-index: 10;
+  pointer-events: auto;
 }
 
 .auth-form-stack {
   width: 100%;
-  max-width: 450px;
+  max-width: 440px;
+  position: relative;
+  z-index: 11;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+/* Clean, larger, naturally proportioned CEAS logo above the login card */
+.auth-right-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto 12px;
+  padding: 2px 0;
+}
+
+.auth-right-logo-img {
+  width: 240px;
+  max-width: 72%;
+  height: auto;
+  max-height: 112px;
+  display: block;
+  object-fit: contain;
+  mix-blend-mode: multiply;
 }
 
 .signout-banner {
   background: var(--green-bg);
   color: var(--green);
   border: 1px solid #b7e4c7;
-  padding: 10px 14px;
+  padding: 8px 14px;
   border-radius: 10px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   text-align: center;
 }
 
@@ -380,19 +432,22 @@ textarea:focus {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 18px;
-  padding: 30px;
+  padding: 24px 28px;
   box-shadow: var(--shadow);
+  position: relative;
+  z-index: 12;
+  pointer-events: auto;
 }
 
 .auth-card h2 {
-  font-size: 1.65rem;
-  margin-bottom: 4px;
+  font-size: 1.55rem;
+  margin-bottom: 3px;
 }
 
 .auth-subtitle {
   color: var(--muted);
-  font-size: 0.88rem;
-  margin: 0 0 18px;
+  font-size: 0.84rem;
+  margin: 0 0 14px;
 }
 
 .role-pill-row {
@@ -404,14 +459,19 @@ textarea:focus {
 
 .role-chip {
   padding: 8px 10px;
-  border-radius: 10px;
+  border-radius: 999px;
   border: 1px solid var(--border);
   background: var(--surface-muted);
   color: var(--navy);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
   transition: all 0.15s ease;
+}
+
+.role-chip:hover {
+  border-color: #cbd5e1;
 }
 
 .role-chip.active {
@@ -420,46 +480,59 @@ textarea:focus {
   border-color: var(--navy);
 }
 
-.segmented-tabs {
+.underline-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  background: #f1efe9;
-  padding: 4px;
-  border-radius: 10px;
-  margin-bottom: 18px;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 16px;
 }
 
-.seg-btn {
+.ul-tab-btn {
   border: none;
+  border-bottom: 2px solid transparent;
   background: transparent;
   padding: 8px 10px;
-  border-radius: 8px;
+  margin-bottom: -1px;
   font-size: 0.84rem;
   font-weight: 700;
   color: var(--muted);
-  cursor: pointer;
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
-.seg-btn.active {
-  background: #ffffff;
+.ul-tab-btn:hover {
   color: var(--navy);
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
 }
 
-.demo-credentials {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 10px;
-  background: #f8f7f3;
-  border: 1px dashed #cbd5e1;
+.ul-tab-btn.active {
+  color: var(--navy);
+  border-bottom-color: var(--navy);
+}
+
+.forgot-pw-note {
+  margin-top: 6px;
+  font-size: 0.77rem;
+  color: var(--muted);
+}
+
+.auth-bottom-hint {
+  margin: 12px 0 0;
+  text-align: center;
   font-size: 0.8rem;
-  color: var(--navy);
-  cursor: pointer;
+  color: var(--muted);
 }
 
-.demo-credentials strong {
-  display: block;
-  margin-bottom: 2px;
+.inline-text-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  font-weight: 700;
+  color: var(--navy);
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  text-decoration: underline;
 }
 
 /* ==================== 2. STUDENT / FACULTY PORTAL (NO-SCROLL ONE-PAGE FIT) ==================== */
@@ -982,7 +1055,6 @@ input:checked + .slider:before {
   overflow: hidden;
 }
 
-/* Unified standard header & logo sizing matching Student & OSWE */
 .top-header {
   height: 82px;
   min-height: 82px;
@@ -997,11 +1069,10 @@ input:checked + .slider:before {
 }
 
 .top-header-logo {
-  height: 68px;
-  max-height: 68px;
-  width: auto;
-  display: block;
-  object-fit: contain;
+  position: relative;
+  z-index: 10;
+  cursor: pointer;
+  pointer-events: auto;
 }
 
 .breadcrumb {
@@ -1087,7 +1158,6 @@ input:checked + .slider:before {
   flex-direction: column;
 }
 
-/* Single-page fit specifically for the main Dashboard view */
 .dashboard-intro-strip {
   flex-shrink: 0;
   display: flex;
@@ -1264,12 +1334,6 @@ input:checked + .slider:before {
 
 .kpi-val small {
   font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.kpi-inline-pct {
-  font-size: 0.95rem;
-  color: var(--green);
   font-weight: 700;
 }
 
@@ -2074,6 +2138,7 @@ tr:last-child td {
 
 /* ==================== RESPONSIVE BREAKPOINTS ==================== */
 @media (max-width: 1180px) {
+  .auth-split,
   .app-layout,
   .main-column,
   .dashboard-one-page,
@@ -2150,8 +2215,13 @@ tr:last-child td {
 
   .header-logo-img,
   .top-header-logo {
-    height: 50px;
-    max-height: 50px;
+    height: 52px;
+    max-height: 52px;
+  }
+
+  .auth-right-logo-img {
+    width: 195px;
+    max-height: 92px;
   }
 
   .portal-role-badge {
