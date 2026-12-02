@@ -48,3 +48,5 @@ CEAS-OCSS/
 │   └── js/
 │       └── app.js          # Authentication, Supabase API integration, KPI logic, and UI rendering
 └── README.md               # Project documentation
+
+Developed for the Office of Campus Safety and Security (OCSS) and the Office of Student Welfare and Engagement (OSWE) at Caraga State University, College of Computing and Information Sciences (CCIS).
