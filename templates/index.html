@@ -3,219 +3,195 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CEAS-OCSS — CARSU Emergency Alert System</title>
+  <title>CEAS-OCSS | Caraga State University Emergency Alert System</title>
   <link rel="stylesheet" href="/static/css/style.css" />
 </head>
 <body>
-  <!-- ==================== 1. UNIFIED RESPONSIVE AUTH PORTAL ==================== -->
-  <div id="auth-screen" class="auth-split">
+  <!-- ==================== 1. AUTH PORTAL ==================== -->
+  <div id="auth-screen" class="auth-shell">
     <div class="auth-left">
-      <div class="auth-top-badge">CARAGA STATE UNIVERSITY &bull; SAFETY PORTAL</div>
-
-      <div class="auth-hero">
-        <div class="eyebrow-coral-light" id="auth-eyebrow">CAMPUS SAFETY COMPANION</div>
-        <h1 id="auth-hero-title">Campus response starts here.</h1>
-        <p id="auth-hero-desc">Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live area and GPS tagging.</p>
-
-        <div class="hero-feature-grid">
-          <div class="hero-feat-card">
-            <span class="feat-icon">&#9889;</span>
-            <strong>Rapid Dispatch</strong>
-            <span>Direct alert to OCSS desk</span>
-          </div>
-          <div class="hero-feat-card">
-            <span class="feat-icon">&#128205;</span>
-            <strong>Smart Location</strong>
-            <span>Area tag, identifier &amp; GPS pin</span>
-          </div>
+      <div class="brand-lockup">
+        <div class="brand-mark">CEAS</div>
+        <div>
+          <div class="brand-title">CARAGA STATE UNIVERSITY</div>
+          <div class="brand-sub">Emergency Alert &amp; Safety System</div>
         </div>
       </div>
 
-      <div class="auth-rings" aria-hidden="true"></div>
+      <div class="auth-hero">
+        <div id="auth-eyebrow" class="auth-eyebrow">CAMPUS SAFETY COMPANION</div>
+        <h1 id="auth-hero-title">Campus response starts here.</h1>
+        <p id="auth-hero-desc">
+          Sign in with your Student ID number and personal password to report emergencies across Caraga State University with live area and GPS tagging.
+        </p>
+      </div>
 
       <div class="auth-footer-note">
-        <span>Caraga State University</span>
-        <span>OCSS &amp; OSWE Safety Network</span>
+        Office of Campus Safety and Security (OCSS) &bull; Office of Student Welfare and Engagement (OSWE)
       </div>
     </div>
 
     <div class="auth-right">
-      <div class="auth-form-stack">
-        <!-- CEAS Logo moved here and adjusted above the login card -->
-        <div class="auth-right-logo-wrap">
-          <img
-            src="/static/img/logo.png"
-            onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
-            alt="CEAS — CARSU Emergency Alert System"
-            class="auth-right-logo-img"
-          />
-        </div>
-
+      <div class="auth-card">
         <div id="signout-banner" class="signout-banner hidden">
-          You have signed out successfully.
+          You have been signed out safely.
         </div>
 
-        <div class="auth-card">
-          <div class="eyebrow-coral">AUTHORIZED ACCESS</div>
-          <h2 id="auth-heading">Welcome back</h2>
-          <p class="auth-subtitle" id="auth-subtitle">Log in with your Student ID number and password.</p>
-
-          <div class="role-pill-row">
-            <button type="button" id="role-btn-student" class="role-chip active" onclick="setLoginRole('student')">Student</button>
-            <button type="button" id="role-btn-ocss" class="role-chip" onclick="setLoginRole('ocss')">OCSS Personnel</button>
-            <button type="button" id="role-btn-oswe" class="role-chip" onclick="setLoginRole('oswe')">OSWE</button>
-          </div>
-
-          <div class="underline-tabs">
-            <button type="button" id="tab-login" class="ul-tab-btn active" onclick="switchAuthTab('login')">Sign in / Log in</button>
-            <button type="button" id="tab-register" class="ul-tab-btn" onclick="switchAuthTab('register')">Create account</button>
-          </div>
-
-          <!-- Login Form -->
-          <form id="login-form" onsubmit="handleLogin(event)">
-            <div class="form-group" id="login-sid-group">
-              <label>Student ID number</label>
-              <input type="text" id="login-student-id" required placeholder="e.g., 2023-01482" autocomplete="username" />
-            </div>
-            <div class="form-group hidden" id="login-email-group">
-              <label>Personnel email address</label>
-              <input type="email" id="login-email" placeholder="officer@carsu.edu.ph" autocomplete="username" />
-            </div>
-            <div class="form-group">
-              <label>Password</label>
-              <div class="password-field-wrap">
-                <input type="password" id="login-password" required placeholder="Password" autocomplete="current-password" />
-                <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('login-password', this)" aria-label="Show password">&#128065;</button>
-              </div>
-              <div class="forgot-pw-note">
-                Forgot password? <button type="button" class="inline-text-link" onclick="showToast('Contact OCSS Desk (Local 214) or CSU IT Admin to reset your password.')">Contact OCSS / IT Admin</button>
-              </div>
-            </div>
-            <button type="submit" id="login-submit-btn" class="btn-coral btn-full btn-lg">Log in</button>
-          </form>
-
-          <!-- Register Form -->
-          <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
-            <div class="form-group">
-              <label>Full name</label>
-              <input type="text" id="reg-name" required placeholder="Juan Dela Cruz" />
-            </div>
-            <div class="form-group" id="reg-sid-group">
-              <label>Student ID number</label>
-              <input type="text" id="reg-student-id" required placeholder="e.g., 2024-00841" />
-            </div>
-            <div class="form-group hidden" id="reg-email-group">
-              <label>Personnel email address</label>
-              <input type="email" id="reg-email" placeholder="officer@carsu.edu.ph" />
-            </div>
-            <div class="form-group">
-              <label>Create password (min 6 characters)</label>
-              <div class="password-field-wrap">
-                <input type="password" id="reg-password" required minlength="6" placeholder="Choose your password" autocomplete="new-password" />
-                <button type="button" class="pw-toggle-btn" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Show password">&#128065;</button>
-              </div>
-            </div>
-            <button type="submit" id="register-submit-btn" class="btn-coral btn-full btn-lg">Create account</button>
-          </form>
-
-          <p id="auth-error" class="error-text hidden"></p>
+        <div class="role-switcher" role="tablist">
+          <button type="button" id="role-btn-student" class="role-btn active" onclick="setLoginRole('student')">Student / Faculty</button>
+          <button type="button" id="role-btn-ocss" class="role-btn" onclick="setLoginRole('ocss')">OCSS Personnel</button>
+          <button type="button" id="role-btn-oswe" class="role-btn" onclick="setLoginRole('oswe')">OSWE</button>
         </div>
 
-        <p class="auth-bottom-hint" id="auth-bottom-hint">
+        <div class="auth-tabs">
+          <button type="button" id="tab-login" class="auth-tab active" onclick="switchAuthTab('login')">Sign in</button>
+          <button type="button" id="tab-register" class="auth-tab" onclick="switchAuthTab('register')">Create account</button>
+        </div>
+
+        <h2 id="auth-heading" class="auth-heading">Welcome back</h2>
+        <p id="auth-subtitle" class="auth-subtitle">Log in with your Student ID number and password.</p>
+
+        <div id="auth-error" class="auth-error hidden"></div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div id="login-sid-group" class="form-group">
+            <label for="login-student-id">Student / Employee ID</label>
+            <input type="text" id="login-student-id" placeholder="e.g., 241-02985" required />
+          </div>
+
+          <div id="login-email-group" class="form-group hidden">
+            <label for="login-email">Personnel Email</label>
+            <input type="email" id="login-email" placeholder="officer@carsu.edu.ph" />
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="login-password" placeholder="Enter your password" required />
+              <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('login-password', this)" aria-label="Toggle password">&#128065;</button>
+            </div>
+          </div>
+
+          <button type="submit" id="login-submit-btn" class="btn-primary full-width">Log in</button>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" class="hidden" onsubmit="handleRegister(event)">
+          <div class="form-group">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" placeholder="Juan Dela Cruz" required />
+          </div>
+
+          <div id="reg-sid-group" class="form-group">
+            <label for="reg-student-id">Student / Employee ID</label>
+            <input type="text" id="reg-student-id" placeholder="e.g., 241-02985" required />
+          </div>
+
+          <div id="reg-email-group" class="form-group hidden">
+            <label for="reg-email">Institutional Email</label>
+            <input type="email" id="reg-email" placeholder="name@carsu.edu.ph" />
+          </div>
+
+          <div class="form-group">
+            <label for="reg-password">Create Password</label>
+            <div class="pw-wrap">
+              <input type="password" id="reg-password" placeholder="Minimum 6 characters" minlength="6" required />
+              <button type="button" class="pw-toggle" onclick="togglePasswordVisibility('reg-password', this)" aria-label="Toggle password">&#128065;</button>
+            </div>
+          </div>
+
+          <button type="submit" id="register-submit-btn" class="btn-primary full-width">Create account</button>
+        </form>
+
+        <p id="auth-bottom-hint" class="auth-bottom-hint">
           Need an account? Switch to <button type="button" class="inline-text-link" data-switch-tab="register" onclick="switchAuthTab('register')">Create account</button> above.
         </p>
       </div>
     </div>
   </div>
 
-  <!-- ==================== 2. STUDENT / FACULTY SINGLE-PAGE DASHBOARD ==================== -->
-  <div id="student-shell" class="student-app hidden">
-    <header class="stu-topbar">
-      <div class="stu-topbar-inner">
-        <div class="brand-lockup">
-          <div class="header-logo-pill" onclick="goToDashboardHome()" style="cursor:pointer;" title="Return to Student & Faculty Home">
-            <img
-              src="/static/img/logo.png"
-              onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
-              alt="CEAS — CARSU Emergency Alert System"
-              class="header-logo-img"
-            />
-          </div>
-          <span class="portal-role-badge">STUDENT &amp; FACULTY PORTAL</span>
+  <!-- ==================== 2. STUDENT / FACULTY PORTAL ==================== -->
+  <div id="student-shell" class="portal-shell hidden">
+    <header class="top-navbar">
+      <div class="nav-brand" onclick="goToDashboardHome()" style="cursor:pointer;">
+        <span class="brand-badge">CEAS</span>
+        <div>
+          <strong>Campus Safety Companion</strong>
+          <small>Caraga State University</small>
         </div>
-
-        <div class="stu-header-right">
-          <span class="stu-user-pill" id="stu-user-badge">Juan Dela Cruz &bull; 2023-01482</span>
-          <button type="button" class="btn-topbar-logout" onclick="handleLogout()">Log out</button>
-        </div>
+      </div>
+      <div class="nav-actions">
+        <span id="stu-user-badge" class="user-pill">Student Reporter</span>
+        <button type="button" class="btn-white btn-sm" onclick="handleLogout()">Log out</button>
       </div>
     </header>
 
     <main class="stu-container">
-      <!-- Left Column: Emergency Reporting Form OR Confirmation State -->
-      <section class="stu-primary-col">
-        <div id="stu-report-card" class="stu-card">
-          <div>
-            <div class="eyebrow-coral">EMERGENCY REPORTING</div>
-            <h2>Report an incident</h2>
-            <p class="stu-sub">Select the incident category and campus area location.</p>
+      <div class="stu-grid">
+        <!-- LEFT COLUMN: REPORT FORM / CONFIRMATION -->
+        <div>
+          <div id="stu-report-card" class="stu-card">
+            <div class="eyebrow">EMERGENCY DISPATCH</div>
+            <h2>Report a campus incident</h2>
+            <p class="stu-sub">Select the incident category and tag your campus area for immediate OCSS response.</p>
 
-            <!-- 4-Column Category Strip -->
-            <div class="cat-grid-2x2" id="stu-category-grid">
-              <button type="button" class="cat-tile active" data-cat="Safety / security" onclick="selectStuCategory(this)">
-                <span class="cat-emoji">&#128737;</span>
-                <strong>Security</strong>
-                <span>Safety threat</span>
-              </button>
-              <button type="button" class="cat-tile" data-cat="Facilities" onclick="selectStuCategory(this)">
-                <span class="cat-emoji">&#128295;</span>
-                <strong>Facilities</strong>
-                <span>Hazard or damage</span>
-              </button>
-              <button type="button" class="cat-tile" data-cat="Fire / hazard" onclick="selectStuCategory(this)">
-                <span class="cat-emoji">&#128293;</span>
-                <strong>Fire / Hazard</strong>
-                <span>Smoke or spill</span>
-              </button>
-              <button type="button" class="cat-tile" data-cat="Others" onclick="selectStuCategory(this)">
-                <span class="cat-emoji">&#128203;</span>
-                <strong>Others</strong>
-                <span>Unidentified or other concern</span>
-              </button>
-            </div>
+            <form onsubmit="handleStudentSubmitReport(event)">
+              <label class="field-label">1. Incident Category</label>
+              <div id="stu-category-grid" class="category-grid">
+                <button type="button" class="cat-tile active" data-cat="Safety / security" onclick="selectStuCategory(this)">
+                  <span class="cat-icon">&#128737;</span>
+                  <strong>Safety / security</strong>
+                  <small>Suspicious activity or threat</small>
+                </button>
+                <button type="button" class="cat-tile" data-cat="Facilities" onclick="selectStuCategory(this)">
+                  <span class="cat-icon">&#128295;</span>
+                  <strong>Facilities</strong>
+                  <small>Power, water, or structural</small>
+                </button>
+                <button type="button" class="cat-tile" data-cat="Fire / hazard" onclick="selectStuCategory(this)">
+                  <span class="cat-icon">&#128293;</span>
+                  <strong>Fire / hazard</strong>
+                  <small>Smoke or spill</small>
+                </button>
+                <button type="button" class="cat-tile" data-cat="Others" onclick="selectStuCategory(this)">
+                  <span class="cat-icon">&#128203;</span>
+                  <strong>Others</strong>
+                  <small>Medical or general assist</small>
+                </button>
+              </div>
 
-            <form id="stu-report-form" onsubmit="handleStudentSubmitReport(event)">
-              <div class="form-row-responsive">
+              <div class="form-row-2">
                 <div class="form-group">
-                  <label>Student Name</label>
-                  <input type="text" id="stu-reporter-name" required placeholder="Juan Dela Cruz" />
+                  <label for="stu-reporter-name">Reporter Name</label>
+                  <input type="text" id="stu-reporter-name" required />
                 </div>
                 <div class="form-group">
-                  <label>Student ID</label>
-                  <input type="text" id="stu-reporter-id" required placeholder="2023-01482" />
+                  <label for="stu-reporter-id">Student ID</label>
+                  <input type="text" id="stu-reporter-id" required />
                 </div>
               </div>
 
-              <div class="form-row-responsive">
+              <div class="form-row-2">
                 <div class="form-group">
-                  <label>Area Tag</label>
+                  <label for="stu-area-tag-select">Area Tag</label>
                   <select id="stu-area-tag-select" required></select>
                 </div>
                 <div class="form-group">
-                  <label>Area Identifier</label>
-                  <input type="text" id="stu-area-input" required placeholder="e.g., 2nd Floor Hallway, Room 104, Main Lobby" />
+                  <label for="stu-area-input">Specific Area Identifier</label>
+                  <input type="text" id="stu-area-input" placeholder="e.g., 2nd Floor Hallway" />
                 </div>
               </div>
 
               <div class="form-group">
-                <label>Additional details <span class="opt-muted">(optional)</span></label>
-                <textarea id="stu-details" rows="2" placeholder="Briefly describe what happened..."></textarea>
+                <label for="stu-details">Incident Details</label>
+                <textarea id="stu-details" rows="3" placeholder="Briefly describe what happened..." required></textarea>
               </div>
 
               <div class="gps-box">
                 <div>
-                  <strong>Share live GPS coordinates</strong>
-                  <span id="gps-status-sub">Helps responders locate you faster</span>
+                  <strong>Share live campus GPS coordinates</strong>
+                  <div id="gps-status-sub" class="stu-sub" style="margin:2px 0 0;">Helps responders locate you faster (GPS active)</div>
                 </div>
                 <label class="switch">
                   <input type="checkbox" id="stu-gps-toggle" checked onchange="toggleGpsStatus()" />
@@ -223,151 +199,128 @@
                 </label>
               </div>
 
-              <div class="stu-notice-banner">
-                Report-only interface. Official campus alarms are triggered by OCSS responders after verification.
-              </div>
-
-              <button type="submit" class="btn-coral btn-full btn-lg">Submit Emergency Report</button>
+              <button type="submit" class="btn-coral full-width">Submit Emergency Report</button>
             </form>
           </div>
 
-          <button type="button" class="stu-link-btn mobile-only-btn" onclick="scrollToStudentHistory()">
-            View my submitted reports
-          </button>
-        </div>
-
-        <!-- Confirmation Card -->
-        <div id="stu-confirm-card" class="stu-card stu-confirm-box hidden">
-          <div class="confirm-check-circle">&#10003;</div>
-          <div class="eyebrow-coral">REPORT LOGGED</div>
-          <h2>Help is being coordinated</h2>
-          <p class="confirm-desc" id="confirm-summary-text">
-            Security report has been received by CEAS-OCSS.
-          </p>
-
-          <div class="ref-summary-box">
-            <strong id="confirm-ref-id">Reference ID: CSU-001</strong>
-            <div id="confirm-reporter-line">Reporter: Juan Dela Cruz (ID: 2023-01482)</div>
-            <div id="confirm-status-line">Status: Under review &bull; Priority dispatch</div>
+          <!-- CONFIRMATION CARD -->
+          <div id="stu-confirm-card" class="stu-card hidden">
+            <div class="confirm-badge">&#10003; Report Dispatched</div>
+            <h2>Alert received by OCSS</h2>
+            <p id="confirm-summary-text" class="stu-sub"></p>
+            <div class="confirm-meta-box">
+              <div id="confirm-ref-id"><strong>Reference ID: CSU-001</strong></div>
+              <div id="confirm-reporter-line"></div>
+              <div id="confirm-status-line"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn-primary" onclick="trackSubmittedReport()">Track in My Reports</button>
+              <button type="button" class="btn-white" onclick="resetStudentReportForm()">Submit Another Report</button>
+            </div>
           </div>
-
-          <button type="button" class="btn-coral btn-full btn-lg" onclick="trackSubmittedReport()">
-            Track report status
-          </button>
-          <button type="button" class="stu-link-btn" onclick="resetStudentReportForm()">
-            Submit another report
-          </button>
         </div>
-      </section>
 
-      <!-- Right Column: YOUR ACTIVITY — Submitted reports -->
-      <section id="stu-activity-col" class="stu-secondary-col">
-        <div class="activity-header-block">
-          <div class="eyebrow-coral">YOUR ACTIVITY</div>
-          <h2>Submitted reports</h2>
-          <p class="stu-sub">Recent reports sent from your device.</p>
+        <!-- RIGHT COLUMN: RECENT REPORTS -->
+        <div id="stu-activity-col">
+          <div class="stu-card">
+            <div class="panel-header">
+              <div>
+                <h3>Recent campus reports</h3>
+                <p class="stu-sub" style="margin:0;">Live status updates from OCSS dispatch</p>
+              </div>
+              <button type="button" class="btn-white btn-xs" onclick="loadStudentHistory()">Refresh</button>
+            </div>
+            <div id="stu-history-list" class="stu-history-list"></div>
+          </div>
         </div>
-        <div id="stu-history-list" class="stu-history-list"></div>
-      </section>
+      </div>
     </main>
   </div>
 
-  <!-- ==================== 3. OCSS DESKTOP COMMAND WORKSPACE (SINGLE-PAGE FIT) ==================== -->
-  <div id="app-shell" class="app-layout hidden">
+  <!-- ==================== 3. OCSS COMMAND WORKSPACE ==================== -->
+  <div id="app-shell" class="workspace-shell hidden">
     <aside class="sidebar">
-      <div class="sidebar-section">
-        <div class="nav-label">WORKSPACE</div>
-        <button type="button" class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">
-          <span class="nav-icon">&#9638;</span> Dashboard
-        </button>
-        <button type="button" class="nav-item" data-view="incidents" onclick="navigate('incidents')">
-          <span class="nav-icon">&#9888;</span> Incidents
-        </button>
-        <button type="button" class="nav-item" data-view="reports" onclick="navigate('reports')">
-          <span class="nav-icon">&#128202;</span> Data reports
-        </button>
-        <button type="button" class="nav-item" data-view="messages" onclick="navigate('messages')">
-          <span class="nav-icon">&#9993;</span> External messages
-        </button>
-        <button type="button" class="nav-item" data-view="map" onclick="navigate('map')">
-          <span class="nav-icon">&#128205;</span> Incident map
-        </button>
+      <div class="sidebar-brand" onclick="goToDashboardHome()" style="cursor:pointer;">
+        <div class="brand-mark">CEAS</div>
+        <div>
+          <div class="brand-title">CARAGA STATE UNIVERSITY</div>
+          <div class="brand-sub">Emergency Alert System</div>
+        </div>
       </div>
 
-      <div class="sidebar-section">
-        <div class="nav-label">ADMINISTRATION</div>
-        <button type="button" class="nav-item" data-view="settings" onclick="navigate('settings')">
-          <span class="nav-icon">&#9881;</span> Settings
-        </button>
-      </div>
+      <div class="nav-section-label">WORKSPACE</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item active" data-view="dashboard" onclick="navigate('dashboard')">&#9638; Dashboard</button>
+        <button type="button" class="nav-item" data-view="incidents" onclick="navigate('incidents')">&#9888; Incidents</button>
+        <button type="button" class="nav-item" data-view="reports" onclick="navigate('reports')">&#128202; Data reports</button>
+        <button type="button" class="nav-item" data-view="messages" onclick="navigate('messages')">&#9993; External messages</button>
+        <button type="button" class="nav-item" data-view="map" onclick="navigate('map')">&#128205; Incident map</button>
+      </nav>
+
+      <div class="nav-section-label">ADMINISTRATION</div>
+      <nav class="sidebar-nav">
+        <button type="button" class="nav-item" data-view="settings" onclick="navigate('settings')">&#9881; Settings</button>
+      </nav>
 
       <div class="sidebar-footer">
         <div class="uni-tag">CARAGA STATE UNIVERSITY</div>
         <div class="sidebar-user">
-          <div class="avatar-circle" id="sidebar-avatar">SA</div>
+          <div id="sidebar-avatar" class="avatar-circle">SA</div>
           <div>
-            <div class="sidebar-username" id="sidebar-user-name">Safety Administrator</div>
-            <div class="sidebar-userrole">Campus operations</div>
+            <div id="sidebar-user-name" class="user-name">Safety Administrator</div>
+            <div class="user-role">Campus operations</div>
           </div>
         </div>
-        <button type="button" class="btn-sidebar-logout" onclick="handleLogout()">Log out</button>
+        <button type="button" class="btn-logout-sidebar" onclick="handleLogout()">Log out</button>
       </div>
     </aside>
 
-    <div class="main-column">
-      <header class="top-header">
-        <div class="breadcrumb" style="display:flex;align-items:center;gap:14px;">
-          <img
-            src="/static/img/logo.png"
-            onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
-            alt="CEAS — CARSU Emergency Alert System"
-            class="top-header-logo"
-            onclick="goToDashboardHome()"
-            style="cursor:pointer;"
-            title="Return to OCSS Dashboard"
-          />
-          <span class="crumb-sep">|</span>
-          <span class="crumb-muted">Campus Safety</span>
-          <span class="crumb-sep">/</span>
-          <strong id="crumb-current">Dashboard</strong>
+    <div class="main-area">
+      <header class="workspace-header">
+        <div class="breadcrumbs">
+          <span>Campus Safety</span> / <strong id="crumb-current">Dashboard</strong>
         </div>
-
-        <div class="header-right">
-          <div class="header-quick-actions">
-            <button type="button" class="btn-white btn-sm-header" onclick="navigate('reports')">View reports</button>
-            <button type="button" class="btn-coral btn-sm-header" onclick="openIncidentModal()">+ Log incident</button>
-          </div>
-          <span class="status-pill"><span class="dot-green"></span> System operational</span>
-          <button type="button" class="icon-bell" title="Recent activity" onclick="navigate('dashboard')">&#128276;</button>
-          <div class="profile-chip">
-            <span class="avatar-circle sm" id="header-avatar">SA</span>
+        <div class="header-actions">
+          <button type="button" class="btn-white btn-sm" onclick="navigate('reports')">View reports</button>
+          <button type="button" class="btn-coral btn-sm" onclick="openIncidentModal()">+ Log incident</button>
+          <span class="status-pill"><i class="dot-green"></i> System operational</span>
+          <div class="header-user">
+            <span id="header-avatar" class="avatar-circle sm">SA</span>
             <span id="header-user-name">Safety Administrator</span>
           </div>
         </div>
       </header>
 
-      <main class="workspace-body">
-        <!-- VIEW 1: DASHBOARD (NO-SCROLL ONE-PAGE LAYOUT) -->
-        <section id="view-dashboard" class="view-section dashboard-one-page">
-          <span id="greeting-name" class="hidden">Safety</span>
+      <main class="workspace-content">
+        <!-- DASHBOARD VIEW -->
+        <section id="view-dashboard">
+          <div class="eyebrow">CAMPUS SAFETY OVERVIEW</div>
+          <h1 class="page-title">Here is the latest incident activity and campus response performance.</h1>
 
-          <div class="dashboard-intro-strip">
-            <div class="eyebrow-coral" style="margin-bottom:2px;">CAMPUS SAFETY OVERVIEW</div>
-            <p class="page-sub" style="margin:0;">Here is the latest incident activity and campus response performance.</p>
-          </div>
+          <div id="dash-kpis" class="kpi-grid"></div>
 
-          <div class="kpi-grid-4" id="dash-kpis"></div>
+          <!-- SWAPPED COLUMNS: Response activity (Left, wider) | Recently resolved incidents (Right, narrower) -->
+          <div class="dash-bottom-grid">
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Response activity</h3>
+                  <p class="panel-sub">Recent system updates</p>
+                </div>
+                <span class="tag-pill">Today</span>
+              </div>
+              <div id="response-activity-list" class="activity-list"></div>
+            </div>
 
-          <div class="bottom-grid dashboard-bottom-fit">
-            <div class="panel dashboard-panel-fit">
-              <div class="panel-head">
+            <div class="panel">
+              <div class="panel-header">
                 <div>
                   <h3>Recently resolved incidents</h3>
                   <p class="panel-sub">Latest closed records and outcomes</p>
                 </div>
                 <button type="button" class="btn-white btn-xs" onclick="openFilteredIncidents('RESOLVED_ALL')">View all</button>
               </div>
-              <div class="table-wrap panel-scroll-inner">
+              <div class="table-wrap">
                 <table>
                   <thead>
                     <tr>
@@ -382,58 +335,37 @@
                 </table>
               </div>
             </div>
-
-            <div class="panel dashboard-panel-fit">
-              <div class="panel-head">
-                <div>
-                  <h3>Response activity</h3>
-                  <p class="panel-sub">Recent system updates</p>
-                </div>
-                <span class="tag-pill">Today</span>
-              </div>
-              <div id="response-activity-list" class="activity-feed panel-scroll-inner"></div>
-            </div>
           </div>
         </section>
 
-        <!-- VIEW 2: INCIDENTS -->
-        <section id="view-incidents" class="view-section hidden">
-          <div class="page-head">
-            <div>
-              <div class="eyebrow-coral">INCIDENT MANAGEMENT</div>
-              <h1>Incident records</h1>
-              <p class="page-sub">Review reported events, monitor progress, and forward student conduct referrals to OSWE.</p>
-            </div>
-            <div class="head-actions">
-              <button type="button" class="btn-coral" onclick="openIncidentModal()">+ New incident</button>
-            </div>
-          </div>
-
-          <div class="info-banner">
-            Live workspace &bull; Select <strong>Refer to OSWE</strong> under <strong>UPDATE</strong> only for incidents with potential Student Handbook violations.
-          </div>
-
+        <!-- INCIDENTS VIEW -->
+        <section id="view-incidents" class="hidden">
           <div class="panel">
-            <div class="filter-bar">
-              <input type="text" id="inc-search" class="search-input" placeholder="Search case, student name, ID, or location..." oninput="renderIncidentsTable()" />
-              <select id="inc-status-filter" class="filter-select" onchange="renderIncidentsTable()">
-                <option value="ALL">All statuses</option>
-                <option value="OPEN_ACTIVE">Open / Active (All unresolved)</option>
-                <option value="Under review">Under review</option>
-                <option value="Pending">Open / Pending</option>
-                <option value="Verified">Verified</option>
-                <option value="Referred to OSWE">Referred to OSWE</option>
-                <option value="RESOLVED_ALL">Resolved</option>
-              </select>
+            <div class="panel-header">
+              <div>
+                <h3>Campus Incident Register</h3>
+                <p class="panel-sub">Verify alerts, dispatch responders, or refer conduct cases to OSWE</p>
+              </div>
+              <div class="filter-bar">
+                <input type="text" id="inc-search" class="input-sm" placeholder="Search ID, student, area..." oninput="renderIncidentsTable()" />
+                <select id="inc-status-filter" class="select-sm" onchange="renderIncidentsTable()">
+                  <option value="ALL">All statuses</option>
+                  <option value="OPEN_ACTIVE">Open / Active</option>
+                  <option value="Pending">Open</option>
+                  <option value="Under review">Under review</option>
+                  <option value="Verified">Verified</option>
+                  <option value="Referred to OSWE">Referred to OSWE</option>
+                  <option value="RESOLVED_ALL">Resolved</option>
+                </select>
+              </div>
             </div>
-
             <div class="table-wrap">
               <table>
                 <thead>
                   <tr>
                     <th>CASE ID</th>
-                    <th>STUDENT / REPORTER</th>
-                    <th>TYPE &amp; DETAILS</th>
+                    <th>REPORTER</th>
+                    <th>INCIDENT</th>
                     <th>LOCATION</th>
                     <th>REPORTED</th>
                     <th>STATUS</th>
@@ -446,62 +378,40 @@
           </div>
         </section>
 
-        <!-- VIEW 3: DATA REPORTS -->
-        <section id="view-reports" class="view-section hidden">
-          <div class="page-head">
-            <div>
-              <div class="eyebrow-coral">PERFORMANCE &amp; INSIGHTS</div>
-              <h1>Incident data reports</h1>
-              <p class="page-sub">A summary of historical incidents, resolution outcomes, category distribution, and response performance.</p>
-            </div>
-            <div class="head-actions">
-              <button type="button" class="btn-white" onclick="window.print()">Print report</button>
-              <a href="/api/reports/export" class="btn-coral">Export report</a>
-            </div>
-          </div>
-
-          <div class="info-banner">
-            Report period: Active Academic Year &bull; Live campus database metrics, visual trends, and CSV export.
-          </div>
-
-          <div class="kpi-grid-3" id="reports-kpis"></div>
-
-          <div class="charts-grid mt-20">
+        <!-- DATA REPORTS VIEW -->
+        <section id="view-reports" class="hidden">
+          <div id="reports-kpis" class="kpi-grid-3"></div>
+          <div class="dash-bottom-grid" style="margin-top:16px;">
             <div class="panel">
-              <div class="panel-head">
+              <div class="panel-header">
                 <div>
-                  <h3>Incident volume &amp; resolution</h3>
-                  <p class="panel-sub">Monthly comparison &bull; tracks reporting intake vs. closure rate</p>
+                  <h3>Monthly Incident &amp; Resolution Trend</h3>
+                  <p class="panel-sub">Reported vs. resolved cases</p>
                 </div>
-                <select class="select-sm" id="chart-period" onchange="renderReportsCharts()">
+                <select id="chart-period" class="select-sm" onchange="renderReportsCharts()">
                   <option value="6">Last 6 months</option>
                   <option value="3">Last 3 months</option>
                 </select>
               </div>
-              <div id="bar-chart-wrap" class="bar-chart-area"></div>
-              <div class="chart-legend">
-                <span><i class="dot coral"></i> Reported incidents</span>
-                <span><i class="dot navy"></i> Resolved incidents</span>
-              </div>
+              <div id="bar-chart-wrap" class="bar-chart-wrap"></div>
             </div>
 
             <div class="panel">
-              <div class="panel-head">
+              <div class="panel-header">
                 <div>
-                  <h3>Incidents by category</h3>
-                  <p class="panel-sub">Distribution of recorded cases (click a category to inspect)</p>
+                  <h3>Incidents by Category</h3>
+                  <p class="panel-sub">Distribution across campus classifications</p>
                 </div>
-                <button type="button" class="btn-white btn-xs" onclick="navigate('incidents')">All records</button>
               </div>
-              <div class="donut-layout" id="donut-chart-wrap"></div>
+              <div id="donut-chart-wrap" class="donut-wrap"></div>
             </div>
           </div>
 
-          <div class="panel mt-20">
-            <div class="panel-head">
+          <div class="panel" style="margin-top:16px;">
+            <div class="panel-header">
               <div>
-                <h3>Resolution summary</h3>
-                <p class="panel-sub">Breakdown of case outcomes</p>
+                <h3>Case Outcome Summary</h3>
+                <p class="panel-sub">Breakdown by resolution and OSWE referral status</p>
               </div>
             </div>
             <div class="table-wrap">
@@ -509,9 +419,9 @@
                 <thead>
                   <tr>
                     <th>OUTCOME</th>
-                    <th>COUNT</th>
-                    <th>SHARE OF TOTAL</th>
-                    <th>FOLLOW-UP</th>
+                    <th>CASES</th>
+                    <th>SHARE</th>
+                    <th>NOTES</th>
                   </tr>
                 </thead>
                 <tbody id="resolution-summary-body"></tbody>
@@ -520,115 +430,68 @@
           </div>
         </section>
 
-        <!-- VIEW 4: EXTERNAL MESSAGES -->
-        <section id="view-messages" class="view-section hidden">
-          <div class="page-head">
-            <div>
-              <div class="eyebrow-coral">COMMUNICATION CENTER</div>
-              <h1>External messages</h1>
-              <p class="page-sub">Coordinate with authorized contacts and partner response offices outside the campus platform.</p>
-            </div>
-            <div class="head-actions">
-              <button type="button" class="btn-coral" onclick="document.getElementById('chat-input').focus()">+ Compose message</button>
-            </div>
-          </div>
-
-          <div class="info-banner">
-            External communication channel &bull; Confirm recipient details and incident reference before dispatching alerts.
-          </div>
-
-          <div class="chat-layout">
-            <div class="panel contacts-panel">
-              <h3>External contacts</h3>
-              <p class="panel-sub mb-12">Partner offices and services</p>
-              <div id="external-contacts-list" class="contact-cards"></div>
+        <!-- EXTERNAL MESSAGES VIEW -->
+        <section id="view-messages" class="hidden">
+          <div class="messages-grid">
+            <div class="panel">
+              <h3>Partner Agencies</h3>
+              <p class="panel-sub">External emergency dispatch contacts</p>
+              <div id="external-contacts-list" class="contacts-list"></div>
             </div>
 
-            <div class="panel thread-panel">
-              <div class="thread-header">
+            <div class="panel chat-panel">
+              <div class="panel-header">
                 <div>
                   <h3 id="active-contact-name">City Disaster Risk Reduction Office</h3>
-                  <p class="panel-sub" id="active-contact-meta">External partner &bull; CDRRMO</p>
+                  <p id="active-contact-meta" class="panel-sub">External partner</p>
                 </div>
-                <select id="msg-incident-select" class="select-sm" title="Link incident case"></select>
               </div>
-
-              <div id="chat-messages-box" class="chat-messages"></div>
-
-              <form class="chat-composer" onsubmit="handleSendMessage(event)">
-                <input type="text" id="chat-input" required placeholder="Write an official coordination message..." />
-                <button type="submit" class="btn-coral">Send</button>
+              <div id="chat-messages-box" class="chat-box"></div>
+              <form class="chat-form" onsubmit="handleSendMessage(event)">
+                <select id="msg-incident-select" class="select-sm"></select>
+                <input type="text" id="chat-input" class="input-sm" placeholder="Write dispatch message..." required />
+                <button type="submit" class="btn-primary btn-sm">Send</button>
               </form>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 5: INCIDENT MAP -->
-        <section id="view-map" class="view-section hidden">
-          <div class="page-head">
-            <div>
-              <div class="eyebrow-coral">CAMPUS OVERVIEW</div>
-              <h1>Incident map</h1>
-              <p class="page-sub">Campus view showing recorded incident locations and zone status.</p>
-            </div>
-            <div class="head-actions">
-              <span class="status-pill"><span class="dot-green"></span> Map preview</span>
-            </div>
-          </div>
-
-          <div class="map-grid">
+        <!-- INCIDENT MAP VIEW -->
+        <section id="view-map" class="hidden">
+          <div class="dash-bottom-grid">
             <div class="panel">
-              <h3>Campus incident locations</h3>
-              <p class="panel-sub mb-14">Interactive schematic campus zone overlay</p>
-              <div class="campus-map-canvas" id="campus-map-pins">
-                <div class="campus-road-loop"></div>
+              <div class="panel-header">
+                <div>
+                  <h3>Caraga State University — Zone Overlay</h3>
+                  <p class="panel-sub">Live incident pins mapped by reported campus area</p>
+                </div>
               </div>
-              <div class="chart-legend mt-12">
-                <span><i class="dot coral"></i> Safety / security</span>
-                <span><i class="dot gold"></i> Facilities</span>
-                <span><i class="dot navy"></i> Fire / Others</span>
-                <span><i class="dot green"></i> Resolved</span>
-              </div>
+              <div id="campus-map-pins" class="campus-map-canvas"></div>
             </div>
 
             <div class="panel">
-              <h3>Location summary</h3>
-              <p class="panel-sub mb-14">Reports by campus area</p>
+              <h3>Reports by Campus Area</h3>
+              <p class="panel-sub">Incident frequency per location</p>
               <div id="location-summary-list" class="loc-summary-list"></div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW 6: SETTINGS -->
-        <section id="view-settings" class="view-section hidden">
-          <div class="page-head">
-            <div>
-              <div class="eyebrow-coral">WORKSPACE PREFERENCES</div>
-              <h1>Settings</h1>
-              <p class="page-sub">Workspace settings and administrative preferences.</p>
-            </div>
-          </div>
-
-          <div class="panel settings-card">
-            <h3>Campus system profile</h3>
-            <form onsubmit="handleSaveSettings(event)" class="mt-14">
+        <!-- SETTINGS VIEW -->
+        <section id="view-settings" class="hidden">
+          <div class="panel" style="max-width:640px;">
+            <h3>Workspace Preferences</h3>
+            <p class="panel-sub">Configure OCSS dispatch alerts and OSWE handoff defaults</p>
+            <form onsubmit="handleSaveSettings(event)" style="margin-top:14px;">
               <div class="form-group">
-                <label>Institution name</label>
-                <input type="text" id="set-institution" value="Caraga State University" />
+                <label>Command Center Name</label>
+                <input type="text" value="CSU Office of Campus Safety and Security (OCSS)" />
               </div>
               <div class="form-group">
-                <label>System name</label>
-                <input type="text" id="set-sysname" value="CARSU Emergency Alert System" />
+                <label>Emergency Hotline</label>
+                <input type="text" value="(085) 341-2296 Local 119" />
               </div>
-              <div class="form-group">
-                <label>Notification preference</label>
-                <select id="set-notif">
-                  <option>In-app and email notifications</option>
-                  <option>In-app alerts only</option>
-                  <option>SMS + In-app critical dispatch</option>
-                </select>
-              </div>
-              <button type="submit" class="btn-coral mt-8">Save preferences</button>
+              <button type="submit" class="btn-primary btn-sm">Save preferences</button>
             </form>
           </div>
         </section>
@@ -636,196 +499,94 @@
     </div>
   </div>
 
-  <!-- ==================== 4. OSWE PORTAL & CONDUCT REVIEW DASHBOARD (SINGLE-PAGE FIT) ==================== -->
-  <div id="oswe-shell" class="oswe-app oswe-one-page-shell hidden">
-    <header class="stu-topbar">
-      <div class="stu-topbar-inner">
-        <div class="brand-lockup">
-          <div class="header-logo-pill" onclick="goToDashboardHome()" style="cursor:pointer;" title="Return to OSWE Home">
-            <img
-              src="/static/img/logo.png"
-              onerror="if(!this.dataset.t){this.dataset.t=1;this.src='/static/img/logo.jpg';}else{this.src='/static/logo.png';}"
-              alt="CEAS — CARSU Emergency Alert System"
-              class="header-logo-img"
-            />
-          </div>
-          <span class="portal-role-badge">OSWE &bull; OFFICE OF STUDENT WELFARE &amp; ENGAGEMENT</span>
+  <!-- ==================== 4. OSWE CONDUCT PORTAL ==================== -->
+  <div id="oswe-shell" class="portal-shell hidden">
+    <header class="top-navbar">
+      <div class="nav-brand" onclick="goToDashboardHome()" style="cursor:pointer;">
+        <span class="brand-badge">CEAS</span>
+        <div>
+          <strong>OSWE Conduct Intake</strong>
+          <small>Office of Student Welfare and Engagement</small>
         </div>
-
-        <div class="stu-header-right">
-          <span class="stu-user-pill hidden" id="oswe-user-badge">OSWE Conduct Officer</span>
-          <button type="button" id="oswe-top-signin-btn" class="btn-topbar-logout" onclick="goToOsweSignIn()">Staff sign in</button>
-          <button type="button" id="oswe-top-logout-btn" class="btn-topbar-logout hidden" onclick="handleLogout()">Log out</button>
-        </div>
+      </div>
+      <div class="nav-actions">
+        <span id="oswe-user-badge" class="user-pill">OSWE Officer</span>
+        <button type="button" id="oswe-top-signin-btn" class="btn-white btn-sm hidden" onclick="goToOsweSignIn()">Sign in</button>
+        <button type="button" id="oswe-top-logout-btn" class="btn-white btn-sm" onclick="handleLogout()">Log out</button>
       </div>
     </header>
 
-    <main class="oswe-container oswe-one-page-body">
-      <section class="oswe-handoff-section oswe-compact-top">
-        <div class="oswe-top-heading-row">
-          <div>
-            <h2>A clear handoff from Security to OSWE.</h2>
-            <p class="oswe-handoff-sub">Receiving OCSS referrals and determining cited CSU Student Handbook offenses&mdash;not for automatic disciplinary decisions.</p>
-          </div>
+    <main class="stu-container">
+      <div class="kpi-grid-3" style="margin-bottom:16px;">
+        <div id="oswe-card-intake" class="kpi-card kpi-clickable oswe-active-card" onclick="selectOsweMode('ALL')">
+          <div class="kpi-top"><span>Referred conduct cases</span></div>
+          <div id="oswe-stat-intake" class="kpi-val">0</div>
+          <div class="kpi-foot">Forwarded by OCSS</div>
         </div>
-
-        <div class="oswe-3col oswe-3col-compact">
-          <div id="oswe-card-intake" class="oswe-feat-card oswe-clickable oswe-active-card" onclick="selectOsweMode('ALL')" title="Click to display all reports forwarded from OCSS">
-            <div class="oswe-card-top-row">
-              <div class="oswe-card-icon blue">&#128229;</div>
-              <span class="oswe-card-stat" id="oswe-stat-intake">0</span>
-            </div>
-            <h3>Centralized report intake</h3>
-            <p>View all incident reports forwarded from OCSS security personnel.</p>
-            <span class="kpi-action-hint">Display all OCSS referrals &rarr;</span>
-          </div>
-
-          <div id="oswe-card-offense" class="oswe-feat-card oswe-clickable" onclick="toggleHandbookDrawer(true)" title="Click to filter or highlight CSU Cited Offenses">
-            <div class="oswe-card-top-row">
-              <div class="oswe-card-icon cyan">&#9878;</div>
-              <span class="oswe-card-stat" id="oswe-stat-classified">0</span>
-            </div>
-            <h3>Cited offense classification</h3>
-            <p>Determine which CSU Student Handbook offense applies to each referred case.</p>
-            <span class="kpi-action-hint">Browse CSU cited offenses &rarr;</span>
-          </div>
-
-          <div id="oswe-card-followup" class="oswe-feat-card oswe-clickable" onclick="selectOsweMode('FOLLOWUP')" title="Click to filter cases needing OSWE deliberation or follow-up">
-            <div class="oswe-card-top-row">
-              <div class="oswe-card-icon purple">&#128269;</div>
-              <span class="oswe-card-stat" id="oswe-stat-followup">0</span>
-            </div>
-            <h3>Review and follow-up</h3>
-            <p>Track pending conferences, missing statements, and OSWE follow-up actions.</p>
-            <span class="kpi-action-hint">View pending follow-ups &rarr;</span>
-          </div>
+        <div class="kpi-card kpi-clickable" onclick="toggleHandbookDrawer(true)">
+          <div class="kpi-top"><span>Cited offenses classified</span></div>
+          <div id="oswe-stat-classified" class="kpi-val">0/0</div>
+          <div class="kpi-foot">CSU Student Handbook</div>
         </div>
-      </section>
+        <div id="oswe-card-followup" class="kpi-card kpi-clickable" onclick="selectOsweMode('FOLLOWUP')">
+          <div class="kpi-top"><span>Pending follow-ups</span></div>
+          <div id="oswe-stat-followup" class="kpi-val">0</div>
+          <div class="kpi-foot">Awaiting counseling / resolution</div>
+        </div>
+      </div>
 
-      <div class="oswe-split-workspace">
-        <section id="oswe-referred-section" class="panel oswe-queue-panel">
-          <div class="panel-head">
+      <div class="dash-bottom-grid">
+        <div class="panel">
+          <div class="panel-header">
             <div>
-              <div class="eyebrow-coral" id="oswe-queue-eyebrow">FORWARDED BY OCSS</div>
-              <h3>Recent referred conduct reports (<span id="oswe-referred-count">0</span>)</h3>
-              <p class="panel-sub" id="oswe-queue-sub">Click <strong>Classify / Follow-up</strong> on any report to determine the violated CSU offense.</p>
+              <h3>Referred Conduct Reports (<span id="oswe-referred-count">0</span>)</h3>
+              <p class="panel-sub">Filter by <span id="oswe-active-filter-pill">All OCSS referrals</span></p>
             </div>
-            <div style="display:flex;gap:8px;align-items:center;">
-              <span class="tag-pill" id="oswe-active-filter-pill">All OCSS referrals</span>
-              <button type="button" class="btn-white btn-xs" onclick="loadOsweWorkspace()">Refresh</button>
+            <div class="filter-bar">
+              <input type="text" id="oswe-search" class="input-sm" placeholder="Search case or student..." oninput="renderOsweFeed()" />
+              <select id="oswe-status-filter" class="select-sm" onchange="renderOsweFeed()">
+                <option value="ALL">All statuses</option>
+                <option value="Referred to OSWE">Referred to OSWE</option>
+                <option value="Under OSWE review">Under OSWE review</option>
+                <option value="OSWE resolved">OSWE resolved</option>
+              </select>
             </div>
           </div>
+          <div id="oswe-activity-list" class="activity-list"></div>
+        </div>
 
-          <div class="filter-bar oswe-filter-compact">
-            <input type="text" id="oswe-search" class="search-input" placeholder="Search case ID, student name, ID, cited offense, or location..." oninput="renderOsweFeed()" />
-            <select id="oswe-status-filter" class="filter-select" onchange="renderOsweFeed()">
-              <option value="ALL">All referred cases</option>
-              <option value="Referred to OSWE">Newly referred</option>
-              <option value="Under OSWE review">Under OSWE review</option>
-              <option value="OSWE resolved">Review completed</option>
-            </select>
-          </div>
-
-          <div id="oswe-activity-list" class="oswe-activity-feed panel-scroll-inner"></div>
-        </section>
-
-        <aside class="oswe-side-stack">
-          <section id="oswe-handbook-box" class="panel oswe-handbook-sidepanel">
-            <div class="panel-head">
-              <div>
-                <div class="eyebrow-coral">CSU CODE OF STUDENT CONDUCT</div>
-                <h3>Cited Offenses Quick-Reference</h3>
-                <p class="panel-sub">Click a category to filter matching cases</p>
-              </div>
-              <button type="button" class="btn-white btn-xs" onclick="filterOsweByOffense('')">Show all</button>
-            </div>
-            <div class="oswe-offense-side-list panel-scroll-inner" id="oswe-offense-catalog"></div>
-          </section>
-
-          <div class="oswe-privacy-banner oswe-privacy-compact">
-            <strong>Due-Process Notice:</strong> Reports forwarded by OCSS are referrals, not findings of responsibility. OSWE determines applicable provisions under the Caraga State University Code of Student Conduct with proper due process.
-          </div>
-        </aside>
+        <div id="oswe-handbook-box" class="panel">
+          <h3>CSU Student Handbook Reference</h3>
+          <p class="panel-sub">Click an offense section to filter cases</p>
+          <div id="oswe-offense-catalog" class="offense-catalog"></div>
+        </div>
       </div>
     </main>
   </div>
 
-  <!-- OSWE OFFENSE DETERMINATION & FOLLOW-UP MODAL -->
-  <div id="oswe-classify-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeOsweClassifyModal()">
-    <div class="modal-card" style="max-width:600px;width:95%;">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow-coral">OSWE CONDUCT DETERMINATION</div>
-          <h3 id="oswe-modal-case-title">Classify Cited Offense &amp; Follow-Up</h3>
-          <p class="panel-sub" id="oswe-modal-student-sub">Determine violated CSU policy and record next steps</p>
-        </div>
-        <button type="button" class="btn-white btn-xs" onclick="closeOsweClassifyModal()">X</button>
-      </div>
-      <form onsubmit="handleSaveOsweDetermination(event)" class="mt-12">
-        <input type="hidden" id="oswe-modal-inc-id" />
-        <div class="form-group">
-          <label>Cited Offense (Caraga State University Code of Student Conduct)</label>
-          <select id="oswe-modal-offense-select" required></select>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>OSWE Review Status</label>
-            <select id="oswe-modal-status-select">
-              <option value="Referred to OSWE">Newly referred</option>
-              <option value="Under OSWE review">Under OSWE review</option>
-              <option value="OSWE resolved">Review completed</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Follow-up Action</label>
-            <select id="oswe-modal-action-select">
-              <option value="Pending initial assessment">Pending initial assessment</option>
-              <option value="Summon student for conference">Summon student for conference</option>
-              <option value="Request missing statement from OCSS">Request missing statement from OCSS</option>
-              <option value="Issue written warning / counseling">Issue written warning / counseling</option>
-              <option value="Refer to Committee on Student Discipline">Refer to Committee on Student Discipline</option>
-              <option value="Dismissed — no conduct violation">Dismissed — no conduct violation</option>
-            </select>
-          </div>
-        </div>
-        <div class="form-group">
-          <label>OSWE Officer Notes / Due Process Remarks</label>
-          <textarea id="oswe-modal-notes" rows="3" placeholder="Document findings, student explanation, or scheduled conference date..."></textarea>
-        </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-white" onclick="closeOsweClassifyModal()">Cancel</button>
-          <button type="submit" class="btn-coral">Save determination</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- LOG INCIDENT MODAL (OCSS) -->
-  <div id="incident-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeIncidentModal()">
+  <!-- ==================== MODALS & TOAST ==================== -->
+  <div id="incident-modal" class="modal-backdrop hidden">
     <div class="modal-card">
-      <div class="panel-head">
-        <div>
-          <h3>Log new incident</h3>
-          <p class="panel-sub">Record a campus emergency or safety report</p>
-        </div>
-        <button type="button" class="btn-white btn-xs" onclick="closeIncidentModal()">X</button>
+      <div class="panel-header">
+        <h3>Log New Campus Incident</h3>
+        <button type="button" class="btn-white btn-xs" onclick="closeIncidentModal()">&times;</button>
       </div>
-      <form onsubmit="handleCreateIncident(event)" class="mt-12">
+      <form onsubmit="handleCreateIncident(event)">
         <div class="form-group">
-          <label>Incident title / concern</label>
-          <input type="text" id="modal-inc-title" required placeholder="e.g., Unidentified campus concern" />
+          <label>Incident Title</label>
+          <input type="text" id="modal-inc-title" required />
         </div>
-        <div class="form-row">
+        <div class="form-row-2">
           <div class="form-group">
-            <label>Student / Reporter Name</label>
-            <input type="text" id="modal-inc-rep-name" placeholder="Juan Dela Cruz" />
+            <label>Reporter Name</label>
+            <input type="text" id="modal-inc-rep-name" />
           </div>
           <div class="form-group">
-            <label>Student ID</label>
-            <input type="text" id="modal-inc-rep-sid" placeholder="2023-01482" />
+            <label>Student / Staff ID</label>
+            <input type="text" id="modal-inc-rep-sid" />
           </div>
         </div>
-        <div class="form-row">
+        <div class="form-row-2">
           <div class="form-group">
             <label>Category</label>
             <select id="modal-inc-category">
@@ -836,43 +597,37 @@
             </select>
           </div>
           <div class="form-group">
-            <label>Area Tag</label>
-            <select id="modal-inc-location" required></select>
+            <label>Campus Area</label>
+            <select id="modal-inc-location"></select>
           </div>
         </div>
         <div class="form-group">
-          <label>Initial status</label>
+          <label>Initial Status</label>
           <select id="modal-inc-status">
             <option value="Pending">Open</option>
             <option value="Under review">Under review</option>
-            <option value="Referred to OSWE">Refer to OSWE</option>
-            <option value="Closed">Resolved</option>
+            <option value="Verified">Verified</option>
           </select>
         </div>
         <div class="form-group">
-          <label>Notes / details</label>
-          <textarea id="modal-inc-desc" rows="3" placeholder="Provide details of the event..."></textarea>
+          <label>Description</label>
+          <textarea id="modal-inc-desc" rows="3" required></textarea>
         </div>
-        <div class="modal-actions">
-          <button type="button" class="btn-white" onclick="closeIncidentModal()">Cancel</button>
-          <button type="submit" class="btn-coral">Save incident</button>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn-white btn-sm" onclick="closeIncidentModal()">Cancel</button>
+          <button type="submit" class="btn-coral btn-sm">Save Incident</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- RESPONSE TIME BREAKDOWN MODAL (OCSS) -->
-  <div id="response-time-modal" class="modal-backdrop hidden" onclick="if(event.target===this) closeResponseTimeModal()">
-    <div class="modal-card" style="max-width:680px;width:95%;">
-      <div class="panel-head">
-        <div>
-          <div class="eyebrow-coral">PERFORMANCE BREAKDOWN</div>
-          <h3>Response time by incident</h3>
-          <p class="panel-sub" id="rt-modal-subtitle">Duration from report submission to case resolution</p>
-        </div>
-        <button type="button" class="btn-white btn-xs" onclick="closeResponseTimeModal()">X</button>
+  <div id="response-time-modal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:680px;">
+      <div class="panel-header">
+        <h3>Response Time Breakdown</h3>
+        <button type="button" class="btn-white btn-xs" onclick="closeResponseTimeModal()">&times;</button>
       </div>
-      <div class="table-wrap mt-12">
+      <div class="table-wrap">
         <table>
           <thead>
             <tr>
@@ -886,64 +641,56 @@
           <tbody id="rt-breakdown-body"></tbody>
         </table>
       </div>
-      <div class="modal-actions mt-12">
-        <button type="button" class="btn-white" onclick="closeResponseTimeModal()">Close</button>
-        <button type="button" class="btn-coral" onclick="closeResponseTimeModal(); openFilteredIncidents('RESOLVED_ALL');">View resolved records</button>
+    </div>
+  </div>
+
+  <div id="oswe-classify-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="panel-header">
+        <div>
+          <h3 id="oswe-modal-case-title">Classify Cited Offense</h3>
+          <p id="oswe-modal-student-sub" class="panel-sub"></p>
+        </div>
+        <button type="button" class="btn-white btn-xs" onclick="closeOsweClassifyModal()">&times;</button>
       </div>
+      <form onsubmit="handleSaveOsweDetermination(event)">
+        <input type="hidden" id="oswe-modal-inc-id" />
+        <div class="form-group">
+          <label>Cited Student Handbook Offense</label>
+          <select id="oswe-modal-offense-select"></select>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label>OSWE Case Status</label>
+            <select id="oswe-modal-status-select">
+              <option value="Referred to OSWE">Referred to OSWE</option>
+              <option value="Under OSWE review">Under OSWE review</option>
+              <option value="OSWE resolved">OSWE resolved</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Recommended Action</label>
+            <select id="oswe-modal-action-select">
+              <option value="Counseling & Warning">Counseling &amp; Warning</option>
+              <option value="Parent / Guardian Conference">Parent / Guardian Conference</option>
+              <option value="Written Reprimand">Written Reprimand</option>
+              <option value="Disciplinary Hearing">Disciplinary Hearing</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>OSWE Officer Notes</label>
+          <textarea id="oswe-modal-notes" rows="3" placeholder="Record interview or sanction notes..."></textarea>
+        </div>
+        <div class="btn-row" style="justify-content:flex-end;">
+          <button type="button" class="btn-white btn-sm" onclick="closeOsweClassifyModal()">Cancel</button>
+          <button type="submit" class="btn-primary btn-sm">Save Determination</button>
+        </div>
+      </form>
     </div>
   </div>
 
   <div id="toast" class="toast hidden"></div>
-
   <script src="/static/js/app.js"></script>
-  <script>
-    // Self-contained fallback ensuring role pills & tabs always respond to clicks
-    (function () {
-      function fallbackSetRole(role) {
-        if (typeof window.setLoginRole === "function") {
-          window.setLoginRole(role);
-          return;
-        }
-        ["student", "ocss", "oswe"].forEach(function (r) {
-          var btn = document.getElementById("role-btn-" + r);
-          if (btn) btn.classList.toggle("active", r === role);
-        });
-        var isStudent = role === "student";
-        var sidGroup = document.getElementById("login-sid-group");
-        var emailGroup = document.getElementById("login-email-group");
-        if (sidGroup) sidGroup.classList.toggle("hidden", !isStudent);
-        if (emailGroup) emailGroup.classList.toggle("hidden", isStudent);
-      }
-
-      function fallbackSwitchTab(tab) {
-        if (typeof window.switchAuthTab === "function") {
-          window.switchAuthTab(tab);
-          return;
-        }
-        var isLogin = tab === "login";
-        document.getElementById("tab-login").classList.toggle("active", isLogin);
-        document.getElementById("tab-register").classList.toggle("active", !isLogin);
-        document.getElementById("login-form").classList.toggle("hidden", !isLogin);
-        document.getElementById("register-form").classList.toggle("hidden", isLogin);
-      }
-
-      document.addEventListener("click", function (e) {
-        var roleBtn = e.target.closest(".role-chip");
-        if (roleBtn) {
-          fallbackSetRole(roleBtn.id.replace("role-btn-", ""));
-          return;
-        }
-        var tabBtn = e.target.closest(".ul-tab-btn");
-        if (tabBtn) {
-          fallbackSwitchTab(tabBtn.id === "tab-register" ? "register" : "login");
-          return;
-        }
-        var switchAttr = e.target.closest("[data-switch-tab]");
-        if (switchAttr) {
-          fallbackSwitchTab(switchAttr.getAttribute("data-switch-tab"));
-        }
-      });
-    })();
-  </script>
 </body>
 </html>
