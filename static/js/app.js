@@ -181,7 +181,11 @@ async function loadCampusLocations() {
     if (!res.ok) return;
     campusLocations = await res.json();
     const optionsHtml = campusLocations
-      .map((loc) => `<option value="${loc.id}">${escapeHtml(loc.name)} (${escapeHtml(loc.zone || "Campus")})</option>`)
+      .map((loc) => {
+        const zone = (loc.zone || "").trim();
+        const label = zone ? `${loc.name} (${zone})` : loc.name;
+        return `<option value="${loc.id}">${escapeHtml(label)}</option>`;
+      })
       .join("");
 
     ["stu-area-tag-select", "modal-inc-location"].forEach((id) => {
@@ -448,7 +452,7 @@ async function handleStudentSubmitReport(e) {
   const gpsChecked = document.getElementById("stu-gps-toggle").checked;
 
   const payload = {
-    title: `${selectedStuCategory} — ${locationName.split(" (")[0]}`,
+    title: `${selectedStuCategory} — ${locationName}`,
     category: selectedStuCategory,
     location_id: Number(locationId),
     room: room,
@@ -472,7 +476,7 @@ async function handleStudentSubmitReport(e) {
     }
 
     lastSubmittedCaseCode = created.case_code || `CSU-${created.id}`;
-    const displayLoc = room ? `${locationName.split(" (")[0]} (${room})` : locationName.split(" (")[0];
+    const displayLoc = room ? `${locationName} (${room})` : locationName;
 
     document.getElementById("confirm-summary-text").textContent =
       `${selectedStuCategory} report at ${displayLoc} has been received by CEAS-OCSS.`;
